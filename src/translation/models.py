@@ -41,7 +41,7 @@ class WordResult:
     lemma: str = ""
     pos: str = ""
     entry: Optional[Dict[str, Any]] = None
-    stem: str = ""                   # dictionary form (headword)
+    stem: str = ""                   # base form (headword)
     form: str = ""                   # final conlang form (after inflection)
     gloss: str = ""                  # e.g. "dog-PL"
     applied: List[str] = field(default_factory=list)   # gloss tags that were applied

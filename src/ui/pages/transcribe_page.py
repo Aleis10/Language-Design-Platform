@@ -30,8 +30,10 @@ from .lexicon_page import add_entry_via_dialog
 
 try:
     from ui.components.button_styles import set_role
+    from ui.components.table_utils import make_columns_resizable
 except ImportError:
     from ..components.button_styles import set_role
+    from ..components.table_utils import make_columns_resizable
 
 UNKNOWN_CHOICES = [("Show as [word]", "bracket"), ("Keep the English word", "keep"), ("Leave it out", "skip")]
 
@@ -335,9 +337,7 @@ class TranscribePage(QWidget):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setAlternatingRowColors(True)
-        hdr = self.table.horizontalHeader()
-        hdr.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        hdr.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        make_columns_resizable(self.table, widths=[190, 190, 230, 150, 140])     # every column can be dragged
         install_conlang_delegate(self.table, 16)
         self.table.cellDoubleClicked.connect(lambda r, _c: self._act_on_row(r))
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

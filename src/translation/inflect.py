@@ -1,11 +1,11 @@
-"""Step 2: turn a dictionary form into the form the sentence needs.
+"""Step 2: turn the base form into the form the sentence needs.
 
 For every word the engine works out which grammatical features English asked for
 (plural, past, ...). It then finds a way to express each one in the conlang:
 
     1. a paradigm-grid cell that matches all the features   (exact, handles irregulars)
     2. otherwise the affix rules whose gloss tag matches    (regular morphology)
-    3. otherwise the bare dictionary form, with a warning
+    3. otherwise the bare base form, with a warning
 
 Everything here is plain Python over plain dicts, so it is easy to test.
 """

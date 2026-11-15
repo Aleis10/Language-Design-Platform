@@ -2,7 +2,7 @@
 
 Steps implemented so far
     1. Word lookup   English word  -> lexicon entry         (lookup.py)
-    2. Inflection    dictionary form -> plural / past / ... (inflect.py)
+    2. Inflection    base form -> plural / past / ... (inflect.py)
 
 Words come out in ENGLISH order for now; word order, function words and the settings page
 are later steps. Nothing in this file depends on Qt.
@@ -165,7 +165,7 @@ class TranslationEngine:
         word.notes.extend(res.notes)
         word.gloss = hyp.lemma.replace(" ", ".") + "".join(f"-{t}" for t in res.applied)
         for m in res.missing:
-            word.notes.append(f"no rule or grid for {m}; left as dictionary form")
+            word.notes.append(f"no rule or grid for {m}; left as the base form")
         return word
 
     def _assemble(self, source: str, words: List[WordResult], reordered: Optional[List[WordResult]] = None) -> Translation:

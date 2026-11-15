@@ -7,7 +7,8 @@ from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QFormLayout, QDialogButtonBox, QComboBox, QLabel,
     QPlainTextEdit, QListWidget, QListWidgetItem, QInputDialog,
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIcon
 from digital_keyboard import apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget
 
 try:
@@ -19,8 +20,21 @@ except ImportError:
 
 try:
     from ui.components.button_styles import set_role
+    from ui.components.lexicon_image import (
+        ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
+    )
+    from ui.components.table_utils import make_columns_resizable
 except ImportError:
     from ..components.button_styles import set_role
+    from ..components.lexicon_image import (
+        ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
+    )
+    from ..components.table_utils import make_columns_resizable
+
+# table columns
+COL_HEADWORD, COL_IMAGE, COL_IPA, COL_POS, COL_MEANING, COL_ENGLISH, COL_AUDIO, COL_DESCRIPTION, COL_ID = range(9)
+THUMB_SIZE = 48
+ROW_WITH_IMAGE = 56
 
 POS_OPTIONS = ["", "NOUN", "VERB", "ADJ", "ADV", "PRON", "PREP", "CONJ", "DET", "PART", "INTERJ", "NUM"]
 
@@ -31,15 +45,9 @@ class _EntryDialog(QDialog):
         self.setWindowTitle("Edit Entry" if data else "Add Entry")
         self.setMinimumWidth(520)
         self.base_audio_dir = base_audio_dir
+        self.data_dir = data_dir
         self.available_audio = list(data.get("audio_variants", [])) if data else []
         self._is_edit = bool(data)
-
-        if data_dir:
-            try:
-                from digital_keyboard import apply_conlang_font
-                self.data_dir = data_dir
-            except ImportError:
-                pass
 
         form = QFormLayout(self)
 
@@ -74,6 +82,9 @@ class _EntryDialog(QDialog):
         self.input_description.setPlaceholderText("Multi-line description / usage notes...")
         self.input_description.setFixedHeight(80)
         form.addRow("Description:", self.input_description)
+
+        self.image_picker = ImagePicker(data_dir, (data or {}).get("image_path") or "")
+        form.addRow("Image:", self.image_picker)
 
         lbl_audio = QLabel("Pronunciation Audio Variants")
         lbl_audio.setStyleSheet("font-weight: bold;")
@@ -226,6 +237,15 @@ class _EntryDialog(QDialog):
             variants.append(item.data(Qt.ItemDataRole.UserRole) or {})
         return variants
 
+    def reject(self):
+        self.image_picker.discard_new_files()        # a picture added in this dialog is not kept
+        super().reject()
+
+    def finish_images(self):
+        """Call after the dialog was accepted: remove pictures that were picked and then replaced."""
+        for stored in self.image_picker.new_files_not_used():
+            delete_image_file(self.data_dir, stored)
+
     def _validate(self):
         if not self.input_headword.text().strip():
             QMessageBox.warning(self, "Missing", "Headword is required.")
@@ -243,6 +263,7 @@ class _EntryDialog(QDialog):
             "meaning": self.input_meaning.text().strip(),
             "english_translation": self.input_english.text().strip(),
             "description": self.input_description.toPlainText().strip(),
+            "image_path": self.image_picker.value(),
             "audio_variants": self._get_variants(),
         }
 
@@ -264,7 +285,9 @@ def add_entry_via_dialog(parent, lexicon_repo, language_id: str, audio_dir: str,
         part_of_speech=data["part_of_speech"],
         english_translation=data.get("english_translation", ""),
         description=data.get("description", ""),
+        image_path=data.get("image_path", ""),
     )
+    dlg.finish_images()
     for variant in data.get("audio_variants", []):
         if variant.get("audio_path"):
             lexicon_repo.add_entry_audio(
@@ -316,7 +339,7 @@ class LexiconPage(QWidget):
         top.setContentsMargins(20, 12, 20, 12)
         top.setSpacing(12)
 
-        lbl = QLabel("Lexicon & Dictionary")
+        lbl = QLabel("Lexicon")
         lbl.setObjectName("LexTitle")
         top.addWidget(lbl)
         top.addSpacing(12)
@@ -356,17 +379,19 @@ class LexiconPage(QWidget):
         except Exception as exc:
             print(f"[font] lexicon table: {exc}")
         self.table.setObjectName("LexTable")
-        self.table.setColumnCount(8)
-        self.table.setHorizontalHeaderLabels(["Headword", "IPA", "POS", "Meaning", "English", "Audio", "Description", "ID"])
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        self.table.setColumnCount(9)
+        self.table.setHorizontalHeaderLabels(
+            ["Headword", "Image", "IPA", "POS", "Meaning", "English", "Audio", "Description", "ID"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().setVisible(False)
-        self.table.setColumnHidden(7, True)   # hide ID
+        self.table.setColumnHidden(COL_ID, True)
         self.table.setWordWrap(True)
+        self.table.setIconSize(QSize(THUMB_SIZE, THUMB_SIZE))
+        # every column can be dragged to any width; the last one (Description) fills what is left
+        make_columns_resizable(self.table, widths=[120, 64, 100, 80, 160, 160, 130, 140, 0])
+        self.table.cellDoubleClicked.connect(self._on_double_click)
+        self.table.cellClicked.connect(self._on_cell_clicked)
         body_layout.addWidget(self.table, stretch=1)
 
         self.lbl_count = QLabel("0 entries")
@@ -381,30 +406,37 @@ class LexiconPage(QWidget):
             else self.lexicon_repo.get_all_entries(self.language_id)
         )
         self.table.setRowCount(len(entries))
-        verbs = 0
+        any_image = False
         for row, entry in enumerate(entries):
-            hw_item = QTableWidgetItem(entry.get("headword", ""))
-            ipa_item = QTableWidgetItem(entry.get("ipa_reading", ""))
-            meaning_item = QTableWidgetItem(entry.get("meaning", ""))
-            english_item = QTableWidgetItem(entry.get("english_translation", ""))
-            self.table.setItem(row, 0, hw_item)
-            self.table.setItem(row, 1, ipa_item)
-            self.table.setItem(row, 2, QTableWidgetItem(entry.get("part_of_speech", "")))
-            self.table.setItem(row, 3, meaning_item)
-            self.table.setItem(row, 4, english_item)
+            self.table.setItem(row, COL_HEADWORD, QTableWidgetItem(entry.get("headword", "")))
+            image_item = QTableWidgetItem()
+            image_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            pix = thumbnail(self.data_dir, entry.get("image_path") or "", THUMB_SIZE)
+            if pix is not None:
+                image_item.setData(Qt.ItemDataRole.UserRole, resolve_path(self.data_dir, entry.get("image_path") or ""))
+                image_item.setIcon(QIcon(pix))
+                image_item.setToolTip("Click to enlarge")
+                any_image = True
+            self.table.setItem(row, COL_IMAGE, image_item)
+            self.table.setItem(row, COL_IPA, QTableWidgetItem(entry.get("ipa_reading", "")))
+            self.table.setItem(row, COL_POS, QTableWidgetItem(entry.get("part_of_speech", "")))
+            self.table.setItem(row, COL_MEANING, QTableWidgetItem(entry.get("meaning", "")))
+            self.table.setItem(row, COL_ENGLISH, QTableWidgetItem(entry.get("english_translation", "")))
 
             variants = entry.get("audio_variants", [])
             variant_text = f"{len(variants)} recording(s)"
             if variants:
                 ipas = [v.get("ipa_reading", "") for v in variants if v.get("ipa_reading")]
                 if ipas:
-                    variant_text += ": " + " · ".join(ipas)
-            self.table.setItem(row, 5, QTableWidgetItem(variant_text))
+                    variant_text += ": " + " \u00b7 ".join(ipas)
+            self.table.setItem(row, COL_AUDIO, QTableWidgetItem(variant_text))
 
-            self.table.setItem(row, 6, QTableWidgetItem(entry.get("description", "")))
-            self.table.setItem(row, 7, QTableWidgetItem(entry.get("id", "")))
-            if entry.get("part_of_speech", ""):
-                verbs += 1
+            self.table.setItem(row, COL_DESCRIPTION, QTableWidgetItem(entry.get("description", "")))
+            self.table.setItem(row, COL_ID, QTableWidgetItem(entry.get("id", "")))
+        # rows are taller only when there are pictures to show
+        self.table.verticalHeader().setDefaultSectionSize(ROW_WITH_IMAGE if any_image else 30)
+        for row in range(len(entries)):
+            self.table.setRowHeight(row, ROW_WITH_IMAGE if any_image else 30)
         self.lbl_count.setText(f"{len(entries)} entries")
 
     def _on_search(self, text: str):
@@ -415,7 +447,7 @@ class LexiconPage(QWidget):
         rows = self.table.selectionModel().selectedRows()
         if not rows:
             return None
-        return self.table.item(rows[0].row(), 7).text()
+        return self.table.item(rows[0].row(), COL_ID).text()
 
     def _selected_entry(self) -> Optional[dict]:
         entry_id = self._selected_id()
@@ -426,6 +458,25 @@ class LexiconPage(QWidget):
             if e["id"] == entry_id:
                 return e
         return None
+
+    def _on_double_click(self, row: int, column: int):
+        if column == COL_IMAGE and self._image_path_of_row(row):
+            return                                   # the picture opens on the single click
+        self.table.selectRow(row)
+        self._edit_entry()
+
+    def _on_cell_clicked(self, row: int, column: int):
+        if column != COL_IMAGE:
+            return
+        path = self._image_path_of_row(row)
+        if path:
+            head = self.table.item(row, COL_HEADWORD).text()
+            ImagePreviewDialog(head, path, self).exec()
+
+    def _image_path_of_row(self, row: int) -> str:
+        item = self.table.item(row, COL_IMAGE)
+        path = item.data(Qt.ItemDataRole.UserRole) if item is not None else ""
+        return path if path and os.path.exists(path) else ""
 
     def _add_entry(self):
         if add_entry_via_dialog(self, self.lexicon_repo, self.language_id, self.audio_dir, self.data_dir):
@@ -447,7 +498,11 @@ class LexiconPage(QWidget):
                 part_of_speech=data["part_of_speech"],
                 english_translation=data.get("english_translation", ""),
                 description=data.get("description", ""),
+                image_path=data.get("image_path", ""),
             )
+            dlg.finish_images()
+            if (entry.get("image_path") or "") != data.get("image_path", ""):
+                delete_image_file(self.data_dir, entry.get("image_path") or "")       # the old picture is replaced
             existing = {v["id"]: v for v in entry.get("audio_variants", []) if v.get("id")}
             kept_ids = set()
             for variant in data.get("audio_variants", []):
@@ -483,5 +538,8 @@ class LexiconPage(QWidget):
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if res == QMessageBox.StandardButton.Yes:
+            entry = self._selected_entry()
             self.lexicon_repo.delete_entry(entry_id)
+            if entry:
+                delete_image_file(self.data_dir, entry.get("image_path") or "")
             self.refresh_table()

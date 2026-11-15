@@ -9,6 +9,11 @@ from PySide6.QtWidgets import (
     QGridLayout, QSpinBox,
 )
 from PySide6.QtCore import Qt
+
+try:
+    from ui.components.table_utils import make_columns_resizable
+except ImportError:
+    from ..components.table_utils import make_columns_resizable
 from PySide6.QtGui import QBrush, QColor
 from digital_keyboard import (
     apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget, ConlangLabel,
@@ -532,8 +537,7 @@ class GrammarPage(QWidget):
         self.rules_table.setHorizontalHeaderLabels([
             "Name", "Pattern", "Type", "Gloss Tag", "Description", "Category", "ID"
         ])
-        self.rules_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.rules_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        make_columns_resizable(self.rules_table, widths=[160, 120, 90, 100, 260, 120, 0])
         self.rules_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.rules_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.rules_table.setAlternatingRowColors(True)
@@ -646,9 +650,7 @@ class GrammarPage(QWidget):
         self.templates_table.setHorizontalHeaderLabels([
             "Name", "Pattern", "Gloss", "Translation", "Notes", "ID"
         ])
-        self.templates_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.templates_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.templates_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        make_columns_resizable(self.templates_table, widths=[160, 160, 200, 200, 240, 0])
         self.templates_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.templates_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.templates_table.setAlternatingRowColors(True)

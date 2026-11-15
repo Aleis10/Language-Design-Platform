@@ -47,6 +47,7 @@ class LexiconRepository:
                 "description": "TEXT",
                 "audio_path": "TEXT",
                 "glyph_id": "TEXT",
+                "image_path": "TEXT",
                 "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
                 "updated_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
             }
@@ -123,6 +124,7 @@ class LexiconRepository:
         description: str = "",
         audio_path: str = "",
         glyph_id: Optional[str] = None,
+        image_path: str = "",
     ) -> str:
         entry_id = str(uuid.uuid4())
         with self.db_manager.get_connection() as conn:
@@ -131,20 +133,20 @@ class LexiconRepository:
                 """
                 INSERT INTO lexicon (id, language_id, headword, meaning, ipa_reading,
                                      part_of_speech, english_translation, description,
-                                     audio_path, glyph_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                                     audio_path, glyph_id, image_path)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """,
                 (
                     entry_id, language_id, headword.strip(), meaning.strip(),
                     ipa_reading.strip(), part_of_speech.strip(), english_translation.strip(),
-                    description.strip(), audio_path.strip(), glyph_id,
+                    description.strip(), audio_path.strip(), glyph_id, image_path.strip(),
                 ),
             )
         return entry_id
 
     def update_entry(self, entry_id: str, **fields):
         allowed = {"headword", "meaning", "ipa_reading", "part_of_speech",
-                   "english_translation", "description", "audio_path", "glyph_id"}
+                   "english_translation", "description", "audio_path", "glyph_id", "image_path"}
         updates = []
         params = []
         for key, val in fields.items():
