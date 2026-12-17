@@ -12,7 +12,7 @@ from digital_keyboard import (
     apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget, track_conlang_combo,
 )
 from PySide6.QtSvg import QSvgRenderer
-from ui.components.typeface_dialog import TypefaceDialog
+from ui.components.dialogs.typeface_dialog import TypefaceDialog
 from database.typeface_db import TypefaceRepository
 
 try:
@@ -25,9 +25,9 @@ except (ImportError, ValueError):
     from ...font_tools.font_registry import load_font_mapping
 
 try:
-    from ui.components.button_styles import set_role
+    from ui.components.shared.button_styles import set_role
 except ImportError:
-    from ..components.button_styles import set_role
+    from ..components.shared.button_styles import set_role
 
 QWERTY_ROWS = [
     ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace"],

@@ -11,9 +11,9 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 
 try:
-    from ui.components.table_utils import make_columns_resizable
+    from ui.components.shared.table_utils import make_columns_resizable
 except ImportError:
-    from ..components.table_utils import make_columns_resizable
+    from ..components.shared.table_utils import make_columns_resizable
 from PySide6.QtGui import QBrush, QColor
 from digital_keyboard import (
     apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget, ConlangLabel,

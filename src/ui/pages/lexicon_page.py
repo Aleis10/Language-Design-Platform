@@ -13,23 +13,23 @@ from digital_keyboard import apply_conlang_to_fields, install_conlang_delegate, 
 
 try:
     from database.lexicon_db import LexiconRepository
-    from ui.components.glyph_audio import GlyphAudioWidget
+    from ui.components.media.glyph_audio import GlyphAudioWidget
 except ImportError:
     from ..database.lexicon_db import LexiconRepository
-    from ..components.glyph_audio import GlyphAudioWidget
+    from ..components.media.glyph_audio import GlyphAudioWidget
 
 try:
-    from ui.components.button_styles import set_role
-    from ui.components.lexicon_image import (
+    from ui.components.shared.button_styles import set_role
+    from ui.components.media.lexicon_image import (
         ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
     )
-    from ui.components.table_utils import make_columns_resizable
+    from ui.components.shared.table_utils import make_columns_resizable
 except ImportError:
-    from ..components.button_styles import set_role
-    from ..components.lexicon_image import (
+    from ..components.shared.button_styles import set_role
+    from ..components.media.lexicon_image import (
         ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
     )
-    from ..components.table_utils import make_columns_resizable
+    from ..components.shared.table_utils import make_columns_resizable
 
 # table columns
 COL_HEADWORD, COL_IMAGE, COL_IPA, COL_POS, COL_MEANING, COL_ENGLISH, COL_AUDIO, COL_DESCRIPTION, COL_ID = range(9)

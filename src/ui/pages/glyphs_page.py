@@ -17,22 +17,22 @@ from PySide6.QtSvg import QSvgRenderer
 
 try:
     from database.glyph_db import GlyphRepository
-    from ui.components.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
-    from ui.components.glyph_audio import GlyphAudioWidget
-    from ui.components.ipa_picker import IPAPickerDialog
-    from ui.components.dark_file_dialog import open_dark_dialog
+    from ui.components.canvas.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
+    from ui.components.media.glyph_audio import GlyphAudioWidget
+    from ui.components.dialogs.ipa_picker import IPAPickerDialog
+    from ui.components.dialogs.dark_file_dialog import open_dark_dialog
     from digital_keyboard import get_fonts_dir, register_language_font
 except (ImportError, ValueError):
     from ..database.glyph_db import GlyphRepository
-    from ..components.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
-    from ..components.glyph_audio import GlyphAudioWidget
-    from ..components.ipa_picker import IPAPickerDialog
-    from ..components.dark_file_dialog import open_dark_dialog
+    from ..components.canvas.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
+    from ..components.media.glyph_audio import GlyphAudioWidget
+    from ..components.dialogs.ipa_picker import IPAPickerDialog
+    from ..components.dialogs.dark_file_dialog import open_dark_dialog
     from ...font_tools.font_registry import get_fonts_dir, register_language_font
 try:
-    from ui.components.button_styles import set_role, set_icon_button
+    from ui.components.shared.button_styles import set_role, set_icon_button
 except ImportError:
-    from ..components.button_styles import set_role, set_icon_button
+    from ..components.shared.button_styles import set_role, set_icon_button
 
 def get_base_data_dir() -> str:
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))

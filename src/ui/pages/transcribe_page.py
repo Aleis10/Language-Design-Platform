@@ -24,16 +24,16 @@ from database.transcribe_db import DEFAULTS
 from digital_keyboard import install_conlang_delegate, track_conlang_widget
 from translation import TranslationEngine
 from translation.speech import WhisperBackend
-from ui.components.tool_icons import asset_icon
+from ui.components.shared.tool_icons import asset_icon
 
 from .lexicon_page import add_entry_via_dialog
 
 try:
-    from ui.components.button_styles import set_role
-    from ui.components.table_utils import make_columns_resizable
+    from ui.components.shared.button_styles import set_role
+    from ui.components.shared.table_utils import make_columns_resizable
 except ImportError:
-    from ..components.button_styles import set_role
-    from ..components.table_utils import make_columns_resizable
+    from ..components.shared.button_styles import set_role
+    from ..components.shared.table_utils import make_columns_resizable
 
 UNKNOWN_CHOICES = [("Show as [word]", "bracket"), ("Keep the English word", "keep"), ("Leave it out", "skip")]
 

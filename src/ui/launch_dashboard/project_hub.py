@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
     QPushButton, QMessageBox, QStackedWidget, QWidget
 )
 from PySide6.QtCore import Qt
-from ui.components.dark_file_dialog import open_dark_dialog
+from ui.components.dialogs.dark_file_dialog import open_dark_dialog
 
 class ProjectHub(QDialog):
     def __init__(self, parent=None):

@@ -12,9 +12,9 @@ from digital_keyboard import (
 from PySide6.QtGui import QIcon
 
 try:
-    from ui.components.button_styles import set_role, set_icon_button
+    from ui.components.shared.button_styles import set_role, set_icon_button
 except ImportError:
-    from ..components.button_styles import set_role, set_icon_button
+    from ..components.shared.button_styles import set_role, set_icon_button
 
 class Overview_Page(QWidget):
     def __init__(self, overview_repo=None, language_id=None, parent=None):

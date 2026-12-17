@@ -26,9 +26,9 @@ from .typeface_style import (
 )
 
 try:
-    from ui.components.glyph_canvas import VectorStroke
+    from ui.components.canvas.glyph_canvas import VectorStroke
 except ImportError:
-    from ..ui.components.glyph_canvas import VectorStroke
+    from ..ui.components.canvas.glyph_canvas import VectorStroke
 
 # Font constants
 PPUA_START = 0xE000

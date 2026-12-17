@@ -8,10 +8,10 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QAction, QKeySequence, QFont, QShortcut, QKeyEvent, QInputMethodEvent, QTextCharFormat, QGuiApplication
 from PySide6.QtCore import Qt, QEvent, QObject, Signal, QTimer
-from .components.coll_sidebar import Sidebar
-from .components.dark_file_dialog import open_dark_dialog
-from .components.floating_keyboard import FloatingKeyboardButton
-from .components.on_screen_keyboard import OnScreenKeyboard, insert_into_widget, resolve_text_target
+from .components.navigation.coll_sidebar import Sidebar
+from .components.dialogs.dark_file_dialog import open_dark_dialog
+from .components.keyboard.floating_keyboard import FloatingKeyboardButton
+from .components.keyboard.on_screen_keyboard import OnScreenKeyboard, insert_into_widget, resolve_text_target
 from .pages.overview import Overview_Page
 from .pages.glyphs_page import Glyphs_Page
 from .pages.lexicon_page import LexiconPage
