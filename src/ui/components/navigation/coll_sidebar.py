@@ -45,6 +45,7 @@ class Sidebar(QFrame):
             (get_icon("edit.svg"), "Lexicon"),
             (get_icon("grammer.svg"), "Grammar"),
             (get_icon("transcribe.svg"), "Transcribe"),
+            (get_icon("history.svg"), "History"),
         ]
 
         for index, (icon_path, label) in enumerate(nav_items):

@@ -218,6 +218,10 @@ class Overview_Page(QWidget):
             )
 
     def save_data(self):
+        # this save covers any change still waiting for the autosave pause
+        timer = getattr(self, "_autosave_timer", None)
+        if timer is not None:
+            timer.stop()
         if not self.overview_repo or not self.language_id:
             return
 

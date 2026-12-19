@@ -1,0 +1,92 @@
+/* History page (saved versions) */
+
+QWidget#HiTopBar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+QLabel#HiTitle {
+    font-size: 16px;
+    font-weight: bold;
+    color: #111111;
+}
+
+QWidget#HiBody {
+    background-color: palette(window);
+}
+
+QLabel#HiDisabled {
+    color: #777777;
+    font-size: 14px;
+    padding: 40px;
+}
+
+QTableWidget#HiTable {
+    background-color: #ffffff;
+    color: #111111;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    gridline-color: #eeeeee;
+    selection-background-color: #e8f2ff;
+    selection-color: #111111;
+    outline: none;
+}
+
+QTableWidget#HiTable::item {
+    border-bottom: 1px solid #eeeeee;
+    padding-left: 8px;
+}
+
+QTableWidget#HiTable::item:selected {
+    background-color: #e8f2ff;
+    color: #111111;
+}
+
+QTableWidget#HiTable QHeaderView::section {
+    background-color: #f1f3f6;
+    color: #666666;
+    font-size: 11px;
+    font-weight: bold;
+    border: none;
+    padding: 8px 8px 8px 12px;
+    text-align: left;
+}
+
+QLabel#HiNameCell {
+    background: transparent;
+    color: #111111;
+    padding-left: 8px;
+}
+
+QFrame#HiSide {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
+QFrame#HiSide QLabel {
+    background: transparent;
+    color: #111111;
+}
+
+QLabel#HiName {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#HiSub {
+    color: #666666;
+    font-size: 12px;
+}
+
+QFrame#HiStat {
+    background-color: #f5f7fa;
+    border: none;
+    border-radius: 6px;
+}
+
+QLabel#HiStatNumber {
+    font-size: 20px;
+    font-weight: bold;
+    color: #111111;
+}

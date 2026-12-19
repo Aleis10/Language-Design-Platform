@@ -18,6 +18,7 @@ from .pages.lexicon_page import LexiconPage
 from .pages.keyboard_page import KeyboardPage
 from .pages.grammar_simple_page import GrammarSimplePage
 from .pages.transcribe_page import TranscribePage
+from .pages.history_page import HistoryPage
 
 try:
     from database.glyph_db import GlyphRepository
@@ -26,6 +27,7 @@ try:
     from database.grammar_db import GrammarRepository
     from database.transcribe_db import TranscribeSettingsRepository
     from database.archive_manager import ProjectArchiveManager
+    from database.version_manager import VersionManager
 except (ImportError, ValueError):
     from ..database.glyph_db import GlyphRepository
     from ..database.lexicon_db import LexiconRepository
@@ -33,7 +35,10 @@ except (ImportError, ValueError):
     from ..database.grammar_db import GrammarRepository
     from ..database.transcribe_db import TranscribeSettingsRepository
     from ..database.archive_manager import ProjectArchiveManager
+    from ..database.version_manager import VersionManager
 
+
+HISTORY_PAGE_INDEX = 6       # the History page is the 7th page of the stack (and of the sidebar)
 
 
 class MainWindow(QMainWindow):
@@ -128,6 +133,8 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.lexicon_page)
         self.pages.addWidget(self.grammar_page)
         self.pages.addWidget(self.transcribe_page)
+        self.history_page = self._make_history_page()
+        self.pages.addWidget(self.history_page)
 
         self.sidebar = Sidebar(on_page_changed_callback=self.pages.setCurrentIndex)
 
@@ -135,6 +142,7 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.pages, stretch=1)
 
         self.setCentralWidget(central_widget)
+        QTimer.singleShot(0, self._auto_version)      # the state the project was opened in, kept as a version
 
         self.osk = None
         self.kbd_button = FloatingKeyboardButton()
@@ -649,22 +657,88 @@ class MainWindow(QMainWindow):
         action_save_as.setShortcut(QKeySequence("Ctrl+Shift+S"))
         action_save_as.triggered.connect(self.action_save_as)
 
+        action_version = QAction("Save Version...", self)
+        action_version.setShortcut(QKeySequence("Ctrl+Alt+S"))
+        action_version.triggered.connect(self._menu_save_version)
+
+        action_history = QAction("Version History", self)
+        action_history.triggered.connect(self._menu_show_history)
+
         file_menu.addAction(action_new)
         file_menu.addAction(action_open)
         file_menu.addSeparator()
         file_menu.addAction(action_save)
         file_menu.addAction(action_save_as)
         file_menu.addSeparator()
+        file_menu.addAction(action_version)
+        file_menu.addAction(action_history)
+        file_menu.addSeparator()
         action_exit = QAction("Exit", self)
         action_exit.setShortcut(QKeySequence("Ctrl+Q"))
         action_exit.triggered.connect(self.close)
         file_menu.addAction(action_exit)
 
-    def action_save_project(self, notify: bool = False):
+    def _flush_pending_edits(self):
+        """Write what the pages still hold in their fields into the project database."""
         if hasattr(self, "overview_page") and hasattr(self.overview_page, "save_data"):
             self.overview_page.save_data()
         if hasattr(self, "glyphs_page") and hasattr(self.glyphs_page, "save_active_glyph"):
             self.glyphs_page.save_active_glyph(notify=False)
+
+    # ------------------------------------------------------------------ versions (History page)
+    def _make_history_page(self):
+        # versions need a project opened from a .langarc (a bare .db has no project folder of its own)
+        self.version_manager = VersionManager(self.session_dir if self.archive_path else "")
+        return HistoryPage(
+            self.version_manager,
+            prepare=self._flush_pending_edits,
+            on_restored=self._on_version_restored,
+        )
+
+    def _auto_version(self):
+        """An automatic version when a project is opened, so the state it was opened in can be restored."""
+        manager = getattr(self, "version_manager", None)
+        if manager is None or not manager.enabled:
+            return
+        try:
+            manager.auto_snapshot("Session start")
+        except Exception as exc:                      # never stop the app from opening because of this
+            self.statusBar().showMessage(f"Could not save the automatic version: {exc}", 5000)
+            return
+        page = getattr(self, "history_page", None)
+        if page is not None and page.isVisible():
+            page.refresh()
+
+    def _menu_save_version(self):
+        if not self.version_manager.enabled:
+            QMessageBox.information(self, "History", "Versions need a project opened from a .langarc file.")
+            return
+        self.sidebar.select_button(HISTORY_PAGE_INDEX)
+        self.history_page.save_version_dialog()
+
+    def _menu_show_history(self):
+        self.sidebar.select_button(HISTORY_PAGE_INDEX)
+
+    def _on_version_restored(self, safety):
+        # the page that asked for the restore is replaced, so wait until its click has been handled
+        self._restore_message = (
+            f'Version restored. Your previous work was saved as "{safety.get("name", "")}".'
+        )
+        QTimer.singleShot(0, self._finish_restore)
+
+    def _finish_restore(self):
+        # nothing the old pages still hold may be written over the restored project
+        timer = getattr(getattr(self, "overview_page", None), "_autosave_timer", None)
+        if timer is not None:
+            timer.stop()
+        if self.overview_repo is not None:
+            self.language_id = self.overview_repo.get_primary_language_id() or self.language_id
+        self._rebuild_pages()
+        self.sidebar.select_button(HISTORY_PAGE_INDEX)
+        self.statusBar().showMessage(getattr(self, "_restore_message", "Version restored."), 8000)
+
+    def action_save_project(self, notify: bool = False):
+        self._flush_pending_edits()
 
         if self.archive_path and self.session_dir and self.archive_manager:
             try:
@@ -807,6 +881,7 @@ class MainWindow(QMainWindow):
         self.db_path = db_path if "db_path" in locals() else archive_or_db_path
         self._update_window_title()
         self._rebuild_pages()
+        QTimer.singleShot(0, self._auto_version)
 
     def _rebuild_pages(self):
         self.transcribe_repo = TranscribeSettingsRepository(self.db_manager) if self.db_manager else None
@@ -822,7 +897,10 @@ class MainWindow(QMainWindow):
             old_transcribe.shutdown()
         layout = self.pages if getattr(self, "pages", None) else None
         while self.pages.count():
-            self.pages.removeWidget(self.pages.widget(0))
+            old_page = self.pages.widget(0)
+            self.pages.removeWidget(old_page)
+            old_page.setParent(None)
+            old_page.deleteLater()
         self.overview_page = Overview_Page(
             overview_repo=self.overview_repo, language_id=self.language_id
         )
@@ -862,6 +940,8 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.lexicon_page)
         self.pages.addWidget(self.grammar_page)
         self.pages.addWidget(self.transcribe_page)
+        self.history_page = self._make_history_page()
+        self.pages.addWidget(self.history_page)
         self.statusBar().showMessage(f"Loaded: {self.project_name}", 4000)
 
     def closeEvent(self, event):
