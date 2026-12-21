@@ -1,19 +1,18 @@
+import logging
 import os
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QMessageBox
 )
-from PySide6.QtCore import Qt, Signal, QUrl
+from PySide6.QtCore import Signal, QUrl
 from PySide6.QtMultimedia import (
     QMediaCaptureSession, QAudioInput, QMediaRecorder,
     QAudioOutput, QMediaPlayer, QMediaFormat
 )
 
-try:
-    from ui.components.shared.button_styles import set_role
-    from ui.components.shared.paths import PROJECT_ROOT
-except ImportError:
-    from ..shared.button_styles import set_role
-    from ..shared.paths import PROJECT_ROOT
+from ui.components.shared.button_styles import set_role
+from ui.components.shared.paths import PROJECT_ROOT
+
+log = logging.getLogger(__name__)
 
 class GlyphAudioWidget(QWidget):
     audio_changed = Signal(str)  # Emits relative or absolute path to audio file
@@ -57,7 +56,7 @@ class GlyphAudioWidget(QWidget):
             self.recorder.setMediaFormat(fmt)
             self.recorder.recorderStateChanged.connect(self._on_recorder_state_changed)
         except Exception as e:
-            print(f"[GlyphAudioWidget] Multimedia init notice: {e}")
+            log.warning(f"Multimedia init notice: {e}")
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
@@ -184,7 +183,7 @@ class GlyphAudioWidget(QWidget):
             try:
                 self.recorder.stop()
             except Exception as e:
-                print(f"[GlyphAudioWidget] Stop recorder notice: {e}")
+                log.warning(f"Stop recorder notice: {e}")
             self.is_recording = False
             self.update_state()
             self.audio_changed.emit(self.current_audio_rel)
@@ -203,7 +202,7 @@ class GlyphAudioWidget(QWidget):
             try:
                 os.remove(full_path)
             except Exception as e:
-                print(f"[GlyphAudioWidget] File delete warning: {e}")
+                log.warning(f"File delete warning: {e}")
         self.current_audio_rel = ""
         self.update_state()
         self.audio_changed.emit("")

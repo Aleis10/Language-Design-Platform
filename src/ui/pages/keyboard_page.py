@@ -1,33 +1,37 @@
+import logging
 import os
-import uuid
 from typing import Optional, Dict, Any
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
-    QDialog, QFormLayout, QLineEdit, QDialogButtonBox, QComboBox, QFrame,
-    QMessageBox, QScrollArea, QToolButton, QInputDialog, QApplication, QCheckBox, QSizePolicy,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QPushButton,
+    QLabel,
+    QDialog,
+    QFormLayout,
+    QLineEdit,
+    QDialogButtonBox,
+    QComboBox,
+    QMessageBox,
+    QScrollArea,
+    QToolButton,
+    QSizePolicy,
 )
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap, QPainter
-from digital_keyboard import (
-    apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget, track_conlang_combo,
-)
+from digital_keyboard import apply_conlang_to_fields, track_conlang_combo
 from PySide6.QtSvg import QSvgRenderer
 from ui.components.dialogs.typeface_dialog import TypefaceDialog
 from database.typeface_db import TypefaceRepository
 
-try:
-    from database.keyboard_db import KeyboardRepository
-    from database.glyph_db import GlyphRepository
-    from digital_keyboard import load_font_mapping
-except (ImportError, ValueError):
-    from ..database.keyboard_db import KeyboardRepository
-    from ..database.glyph_db import GlyphRepository
-    from ...font_tools.font_registry import load_font_mapping
+from database.keyboard_db import KeyboardRepository
+from database.glyph_db import GlyphRepository
+from digital_keyboard import load_font_mapping
 
-try:
-    from ui.components.shared.button_styles import set_role
-except ImportError:
-    from ..components.shared.button_styles import set_role
+from ui.components.shared.button_styles import set_role
+from ui.components.shared.styles import apply_page_style
+
+log = logging.getLogger(__name__)
 
 QWERTY_ROWS = [
     ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace"],
@@ -283,17 +287,9 @@ class KeyboardPage(QWidget):
             return
         try:
             self._font_mapping = load_font_mapping(self.data_dir)
-            if not self._font_mapping:
-                print(f"[DEBUG-kbd1] No font mapping found in {self.data_dir}/fonts/")
         except Exception as exc:
-            print(f"[DEBUG-kbd1] Font mapping load failed: {exc}")
+            log.warning(f"Font mapping load failed: {exc}")
             self._font_mapping = {}
-
-    def _load_stylesheet(self):
-        style_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "keyboard_page.qss")
-        if os.path.exists(style_path):
-            with open(style_path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
 
     def _build_ui(self):
         root = QVBoxLayout(self)
@@ -444,12 +440,12 @@ class KeyboardPage(QWidget):
         body_layout.addWidget(combo_scroll, stretch=2)
         root.addWidget(body, stretch=1)
 
-        self._load_stylesheet()
+        apply_page_style(self, __file__, "keyboard_page.qss")
 
     def load_presets(self):
         presets = self.keyboard_repo.get_presets(self.language_id)
         if not presets:
-            preset_id = self.keyboard_repo.get_or_create_default_preset(self.language_id)
+            self.keyboard_repo.get_or_create_default_preset(self.language_id)      # makes sure there is one
             presets = self.keyboard_repo.get_presets(self.language_id)
 
         self.combo_presets.blockSignals(True)
@@ -578,7 +574,6 @@ class KeyboardPage(QWidget):
             
             # Export font
             result = export_language_font(glyph_rows, fonts_dir, style=self._typeface_style())
-            print(f"[DEBUG-kbd3] Font exported: {result.ttf_path}")
             
             # Verify TTF was created
             if not os.path.exists(result.ttf_path):
@@ -591,15 +586,12 @@ class KeyboardPage(QWidget):
             # Register font with Qt
             registered = register_language_font(self.data_dir)
             if not registered:
-                print(f"[DEBUG-kbd3] Font registration failed for {result.ttf_path}")
                 QMessageBox.warning(
                     self, "Font Registration Failed",
                     f"Font file created but Qt couldn't register it.\n"
                     f"Glyphs may not display correctly.\n\n"
                     f"Path: {result.ttf_path}"
                 )
-            else:
-                print(f"[DEBUG-kbd3] Font registered: {registered}")
             
             # Reload mapping
             self._load_font_mapping()
@@ -634,9 +626,7 @@ class KeyboardPage(QWidget):
             if callable(self.on_saved):
                 self.on_saved()
         except Exception as exc:
-            import traceback
-            print(f"[DEBUG-kbd3] Rebuild failed: {exc}")
-            print(traceback.format_exc())
+            log.exception("Rebuild failed")
             QMessageBox.critical(self, "Rebuild Failed", f"Could not rebuild font:\n{exc}")
         self.refresh()
 
@@ -700,7 +690,7 @@ class KeyboardPage(QWidget):
         try:
             return normalize_style(self._typeface_repo().get(self.language_id))
         except Exception as exc:
-            print(f"[DEBUG-kbd3] Could not read the font style settings: {exc}")
+            log.warning(f"Could not read the font style settings: {exc}")
             return normalize_style(None)
 
     def _open_typeface(self):
@@ -743,9 +733,7 @@ class KeyboardPage(QWidget):
             if callable(self.on_saved):
                 self.on_saved()
         except Exception as exc:
-            import traceback
-            print(f"[DEBUG-kbd3] Font style rebuild failed: {exc}")
-            print(traceback.format_exc())
+            log.exception("Font style rebuild failed")
             QMessageBox.critical(self, "Font Style", f"Could not rebuild the font:\n{exc}")
         self.refresh()
 

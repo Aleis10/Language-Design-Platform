@@ -1,4 +1,3 @@
-import os
 from typing import Any, Dict, List, Optional
 
 from PySide6.QtCore import Qt
@@ -11,6 +10,7 @@ from translation.features import WORD_CLASSES, trigger_for_tag
 from translation.word_order import (
     DEFAULT_ORDER, SENTENCE_PRESETS, normalize_order, np_choices, np_from_choices, sentence_example,
 )
+from ui.components.shared.styles import apply_page_style
 
 # widths of the rule columns: Form, Word type, Add, Only if, Letters (minimum)
 RULE_COLS = (130, 110, 100, 160, 150)
@@ -306,17 +306,11 @@ class GrammarSimplePage(QWidget):
                 pass
 
         self._build_ui()
-        self._load_stylesheet()
+        apply_page_style(self, __file__, "grammar_simple_page.qss")
         self.refresh()
         self._loading = False
 
     # -------------------------------------------------------------- build
-    def _load_stylesheet(self) -> None:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "grammar_simple_page.qss")
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
-
     def _card(self, title: str, hint: str = ""):
         card = QFrame()
         card.setObjectName("GsCard")

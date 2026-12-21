@@ -1,13 +1,13 @@
-import os
-from typing import Optional
+import logging
 
-from PySide6.QtCore import QFileInfo, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QPixmap
 from PySide6.QtWidgets import (
     QFileDialog,
     QFileIconProvider,   # PySide6 6.11: QtWidgets, NOT QtGui
     QFileSystemModel,
 )
+
+log = logging.getLogger(__name__)
 
 
 class WhiteFileIconProvider(QFileIconProvider):
@@ -154,7 +154,7 @@ def open_dark_dialog(
         try:
             model.setIconProvider(WhiteFileIconProvider())  # MUST be before exec()
         except Exception as e:
-            print(f"[dark_file_dialog] icon provider note: {e}")
+            log.warning(f"icon provider note: {e}")
     if dlg.exec() != QFileDialog.DialogCode.Accepted:
         return ""
     paths = dlg.selectedFiles()

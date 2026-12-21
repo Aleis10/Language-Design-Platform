@@ -1,5 +1,4 @@
 import html
-import os
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from PySide6.QtCore import Qt
@@ -9,14 +8,10 @@ from PySide6.QtWidgets import (
     QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-try:
-    from ui.components.shared.button_styles import set_role
-    from ui.components.shared.table_utils import make_columns_resizable
-    from database.version_manager import STAT_TABLES, VersionError, VersionManager, format_size
-except ImportError:
-    from ..components.shared.button_styles import set_role
-    from ..components.shared.table_utils import make_columns_resizable
-    from ...database.version_manager import STAT_TABLES, VersionError, VersionManager, format_size
+from ui.components.shared.button_styles import set_role
+from ui.components.shared.table_utils import make_columns_resizable
+from database.version_manager import STAT_TABLES, VersionError, VersionManager, format_size
+from ui.components.shared.styles import apply_page_style
 
 COL_WHEN, COL_NAME, COL_CHANGES, COL_SIZE = range(4)
 _KEEP = object()        # refresh(): keep the selected row
@@ -69,16 +64,10 @@ class HistoryPage(QWidget):
         self.on_restored = on_restored          # called after a restore, so the window can reload its pages
         self._rows: List[Dict[str, Any]] = []   # row 0 is the current project, then the versions, newest first
         self._build_ui()
-        self._load_stylesheet()
+        apply_page_style(self, __file__, "history_page.qss")
         self.refresh()
 
     # ------------------------------------------------------------------ build
-    def _load_stylesheet(self) -> None:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "history_page.qss")
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
-
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)

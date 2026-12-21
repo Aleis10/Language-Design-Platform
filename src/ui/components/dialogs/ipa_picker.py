@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QWidget,
     QGridLayout, QPushButton, QLabel, QLineEdit, QScrollArea
 )
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 
 IPA_CATEGORIES = {
     "Vowels": [

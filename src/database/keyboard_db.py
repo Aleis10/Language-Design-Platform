@@ -1,9 +1,6 @@
 import uuid
 from typing import Optional, Dict, Any, List
-try:
-    from database.db_Manager import Database_Manager
-except ImportError:
-    from .db_Manager import Database_Manager
+from database.db_Manager import Database_Manager
 
 # how a trigger key behaves: once = next key only (dead key), hold = while pressed, toggle = on/off
 COMBO_MODES = ("once", "hold", "toggle")

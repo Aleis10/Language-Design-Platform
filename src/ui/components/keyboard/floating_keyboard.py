@@ -1,5 +1,4 @@
 
-import os
 from PySide6.QtWidgets import QToolButton, QWidget
 from PySide6.QtCore import Qt, QSize, Signal
 from PySide6.QtGui import QIcon, QPainter, QColor, QPixmap, QPen, QBrush

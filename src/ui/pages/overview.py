@@ -4,17 +4,12 @@ from PySide6.QtWidgets import (
     QLabel, QScrollArea, QFormLayout, QMessageBox, QDialog, QListWidget, QListWidgetItem
 )
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QIcon, QFont
 from digital_keyboard import (
     track_conlang_widget, track_conlang_combo, apply_conlang_to_fields,
     install_conlang_delegate, ConlangLabel,
 )
-from PySide6.QtGui import QIcon
 
-try:
-    from ui.components.shared.button_styles import set_role, set_icon_button
-except ImportError:
-    from ..components.shared.button_styles import set_role, set_icon_button
+from ui.components.shared.button_styles import set_role, set_icon_button
 
 class Overview_Page(QWidget):
     def __init__(self, overview_repo=None, language_id=None, parent=None):

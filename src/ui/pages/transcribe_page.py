@@ -15,9 +15,24 @@ from typing import Any, Dict, List, Optional
 from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QComboBox, QDialog, QFormLayout,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
-    QMessageBox, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
 )
 
 from database.transcribe_db import DEFAULTS
@@ -28,12 +43,9 @@ from ui.components.shared.tool_icons import asset_icon
 
 from .lexicon_page import add_entry_via_dialog
 
-try:
-    from ui.components.shared.button_styles import set_role
-    from ui.components.shared.table_utils import make_columns_resizable
-except ImportError:
-    from ..components.shared.button_styles import set_role
-    from ..components.shared.table_utils import make_columns_resizable
+from ui.components.shared.button_styles import set_role
+from ui.components.shared.table_utils import make_columns_resizable
+from ui.components.shared.styles import apply_page_style
 
 UNKNOWN_CHOICES = [("Show as [word]", "bracket"), ("Keep the English word", "keep"), ("Leave it out", "skip")]
 
@@ -233,16 +245,10 @@ class TranscribePage(QWidget):
         self._rec_timer.timeout.connect(self._tick_recording)
 
         self._build_ui()
-        self._load_stylesheet()
+        apply_page_style(self, __file__, "transcribe_page.qss")
         self._refresh_info()
 
     # ------------------------------------------------------------------ UI
-    def _load_stylesheet(self):
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "transcribe_page.qss")
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
-
     def _build_ui(self):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)

@@ -1,9 +1,6 @@
 import uuid
 from typing import Optional, Dict, Any, List
-try:
-    from database.db_Manager import Database_Manager
-except ImportError:
-    from .db_Manager import Database_Manager
+from database.db_Manager import Database_Manager
 
 class LexiconRepository:
     def __init__(self, db_manager: Database_Manager):
@@ -269,13 +266,3 @@ class LexiconRepository:
             for entry in rows:
                 entry["audio_variants"] = by_entry.get(entry["id"], [])
             return rows
-
-    def get_entry_labels(self, language_id: str) -> List[Dict[str, Any]]:
-        """Just id, headword and English meaning of every word (fast; for dropdowns)."""
-        with self.db_manager.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, headword, english_translation FROM lexicon WHERE language_id = ? ORDER BY headword ASC;",
-                (language_id,),
-            )
-            return [dict(row) for row in cursor.fetchall()]

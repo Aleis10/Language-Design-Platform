@@ -17,10 +17,7 @@ from ..shared.flow_layout import FlowLayout
 # space bar) and watch a test text change while you drag. Nothing is saved until Save is pressed. The window
 # blocks the rest of the app while it is open, which keeps it simple.
 
-try:
-    from ui.components.shared.button_styles import set_role
-except ImportError:
-    from ..shared.button_styles import set_role
+from ui.components.shared.button_styles import set_role
 
 PREVIEW_DELAY_MS = 250      # the preview is rebuilt this long after the last slider move
 DEFAULT_PREVIEW_SIZE = 32   # points

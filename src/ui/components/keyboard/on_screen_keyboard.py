@@ -1,3 +1,4 @@
+import logging
 from typing import Optional, Dict, Any
 
 from PySide6.QtWidgets import (
@@ -11,6 +12,8 @@ from ..shared.tool_icons import asset_icon
 from digital_keyboard import (
     glyph_character, register_language_font, has_ppua, track_conlang_widget, track_conlang_combo,
 )
+
+log = logging.getLogger(__name__)
 
 
 QWERTY_ROWS = [
@@ -135,7 +138,7 @@ class OnScreenKeyboard(QWidget):
             try:
                 register_language_font(self.session_dir)
             except Exception as exc:
-                print(f"[OSK] font registration failed: {exc}")
+                log.warning(f"font registration failed: {exc}")
 
         if not self._mappings and self.keyboard_repo and self.language_id:
             self._load_mappings()
@@ -175,7 +178,7 @@ class OnScreenKeyboard(QWidget):
             presets = self.keyboard_repo.get_presets(self.language_id)
             rows = self.keyboard_repo.get_all_mappings(presets[0]["id"]) if presets else []
         except Exception as exc:
-            print(f"[OSK] failed to load mappings: {exc}")
+            log.warning(f"failed to load mappings: {exc}")
             return
         for m in rows:
             key_code = m.get("key_code")

@@ -3,10 +3,7 @@
 import json
 from typing import Any, Dict
 
-try:
-    from database.db_Manager import Database_Manager
-except ImportError:                                   # pragma: no cover
-    from .db_Manager import Database_Manager
+from database.db_Manager import Database_Manager
 
 DEFAULTS: Dict[str, Any] = {
     "ignore_words": ["the", "a", "an"],   # English words dropped when the lexicon has no entry for them

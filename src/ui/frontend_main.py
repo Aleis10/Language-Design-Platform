@@ -1,13 +1,17 @@
+import logging
 import os
-import sys
 from typing import Dict, Optional
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QHBoxLayout, QStackedWidget, QLabel,
-    QMessageBox, QFileDialog, QLineEdit, QTextEdit, QPlainTextEdit, QComboBox,
-    QPushButton, QTableWidget, QTableView, QApplication, QDialog,
+    QMainWindow,
+    QWidget,
+    QHBoxLayout,
+    QStackedWidget,
+    QMessageBox,
+    QApplication,
+    QDialog,
 )
-from PySide6.QtGui import QAction, QKeySequence, QFont, QShortcut, QKeyEvent, QInputMethodEvent, QTextCharFormat, QGuiApplication
-from PySide6.QtCore import Qt, QEvent, QObject, Signal, QTimer
+from PySide6.QtGui import QAction, QKeySequence, QInputMethodEvent, QTextCharFormat
+from PySide6.QtCore import Qt, QEvent, QTimer
 from .components.navigation.coll_sidebar import Sidebar
 from .components.dialogs.dark_file_dialog import open_dark_dialog
 from .components.keyboard.floating_keyboard import FloatingKeyboardButton
@@ -20,22 +24,15 @@ from .pages.grammar_simple_page import GrammarSimplePage
 from .pages.transcribe_page import TranscribePage
 from .pages.history_page import HistoryPage
 
-try:
-    from database.glyph_db import GlyphRepository
-    from database.lexicon_db import LexiconRepository
-    from database.keyboard_db import KeyboardRepository
-    from database.grammar_db import GrammarRepository
-    from database.transcribe_db import TranscribeSettingsRepository
-    from database.archive_manager import ProjectArchiveManager
-    from database.version_manager import VersionManager
-except (ImportError, ValueError):
-    from ..database.glyph_db import GlyphRepository
-    from ..database.lexicon_db import LexiconRepository
-    from ..database.keyboard_db import KeyboardRepository
-    from ..database.grammar_db import GrammarRepository
-    from ..database.transcribe_db import TranscribeSettingsRepository
-    from ..database.archive_manager import ProjectArchiveManager
-    from ..database.version_manager import VersionManager
+from database.glyph_db import GlyphRepository
+from database.lexicon_db import LexiconRepository
+from database.keyboard_db import KeyboardRepository
+from database.grammar_db import GrammarRepository
+from database.transcribe_db import TranscribeSettingsRepository
+from database.archive_manager import ProjectArchiveManager
+from database.version_manager import VersionManager
+
+log = logging.getLogger(__name__)
 
 
 HISTORY_PAGE_INDEX = 6       # the History page is the 7th page of the stack (and of the sidebar)
@@ -91,50 +88,8 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        self.overview_page = Overview_Page(
-            overview_repo=self.overview_repo,
-            language_id=self.language_id,
-        )
-        self.glyphs_page = Glyphs_Page(
-            glyph_repo=self.glyph_repo,
-            language_id=self.language_id,
-            db_path=self.db_path,
-            session_dir=self.session_dir,
-        )
-        self.lexicon_page = LexiconPage(
-            lexicon_repo=self.lexicon_repo,
-            language_id=self.language_id,
-            session_dir=self.session_dir,
-        )
-        self.keyboard_page = KeyboardPage(
-            keyboard_repo=self.keyboard_repo,
-            glyph_repo=self.glyph_repo,
-            language_id=self.language_id,
-            data_dir=self.session_dir or "",
-        )
-        self.keyboard_page.on_saved = self._reload_conlang_mappings
-        self.grammar_page = GrammarSimplePage(
-            grammar_repo=self.grammar_repo,
-            lexicon_repo=self.lexicon_repo,
-            language_id=self.language_id,
-        )
-        self.transcribe_page = TranscribePage(
-            lexicon_repo=self.lexicon_repo,
-            grammar_repo=self.grammar_repo,
-            settings_repo=self.transcribe_repo,
-            language_id=self.language_id,
-            session_dir=self.session_dir,
-        )
-
         self.pages = QStackedWidget()
-        self.pages.addWidget(self.overview_page)
-        self.pages.addWidget(self.glyphs_page)
-        self.pages.addWidget(self.keyboard_page)
-        self.pages.addWidget(self.lexicon_page)
-        self.pages.addWidget(self.grammar_page)
-        self.pages.addWidget(self.transcribe_page)
-        self.history_page = self._make_history_page()
-        self.pages.addWidget(self.history_page)
+        self._create_pages()
 
         self.sidebar = Sidebar(on_page_changed_callback=self.pages.setCurrentIndex)
 
@@ -357,8 +312,6 @@ class MainWindow(QMainWindow):
                         gchar = glyph_character(self.session_dir, m["glyph_id"])
                         if gchar:
                             char = gchar
-                        else:
-                            print(f"[DEBUG-kbd2] glyph_character returned empty for glyph_id={m['glyph_id']}")
                     mappings[key_code] = {"char": char, "glyph_id": m.get("glyph_id"), "ppua": m.get("ppua") or ""}
 
                 # dead key combinations resolved to their font characters
@@ -372,12 +325,11 @@ class MainWindow(QMainWindow):
                         if gchar:
                             dead_combos.setdefault(c["dead_key_code"], {})[c["base_key_code"]] = gchar
             except Exception as exc:
-                print(f"[DEBUG-kbd2] Failed to reload conlang mappings: {exc}")
+                log.warning(f"Failed to reload conlang mappings: {exc}")
                 mappings = {}
         self._glyph_mappings = mappings
         self._dead_combos = dead_combos
         self._trigger_modes = trigger_modes
-        print(f"[DEBUG-kbd2] Reloaded {len(mappings)} key mappings, {sum(len(v) for v in dead_combos.values())} dead combinations")
         if getattr(self, 'osk', None) is not None:
             self.osk.set_mappings(mappings)
             self._refresh_osk_layer()
@@ -515,7 +467,7 @@ class MainWindow(QMainWindow):
             QApplication.sendEvent(widget, QInputMethodEvent(text, [attr]))
             self._preedit_widget = widget
         except Exception as exc:
-            print(f"[DEBUG-kbd2] dead key preview failed: {exc}")
+            log.warning(f"dead key preview failed: {exc}")
 
     def _clear_preedit(self):
         widget = self._preedit_widget
@@ -818,12 +770,8 @@ class MainWindow(QMainWindow):
         self._reload_project(file_path, project_name, False)
 
     def _reload_project(self, archive_or_db_path, project_name, is_new_project):
-        try:
-            from database.db_Manager import Database_Manager
-            from database.overview_db import LanguageOverviewRepository
-        except ImportError:
-            from ..database.db_Manager import Database_Manager
-            from ..database.overview_db import LanguageOverviewRepository
+        from database.db_Manager import Database_Manager
+        from database.overview_db import LanguageOverviewRepository
 
         if not project_name:
             project_name = (
@@ -883,26 +831,11 @@ class MainWindow(QMainWindow):
         self._rebuild_pages()
         QTimer.singleShot(0, self._auto_version)
 
-    def _rebuild_pages(self):
-        self.transcribe_repo = TranscribeSettingsRepository(self.db_manager) if self.db_manager else None
-        if self.session_dir:
-            try:
-                from digital_keyboard import register_language_font
-                register_language_font(self.session_dir)
-            except Exception:
-                pass
-
-        old_transcribe = getattr(self, "transcribe_page", None)
-        if old_transcribe is not None:
-            old_transcribe.shutdown()
-        layout = self.pages if getattr(self, "pages", None) else None
-        while self.pages.count():
-            old_page = self.pages.widget(0)
-            self.pages.removeWidget(old_page)
-            old_page.setParent(None)
-            old_page.deleteLater()
+    def _create_pages(self):
+        """Build every page and put it in the stack, in the same order as the sidebar."""
         self.overview_page = Overview_Page(
-            overview_repo=self.overview_repo, language_id=self.language_id
+            overview_repo=self.overview_repo,
+            language_id=self.language_id,
         )
         self.glyphs_page = Glyphs_Page(
             glyph_repo=self.glyph_repo,
@@ -942,6 +875,25 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.transcribe_page)
         self.history_page = self._make_history_page()
         self.pages.addWidget(self.history_page)
+
+    def _rebuild_pages(self):
+        self.transcribe_repo = TranscribeSettingsRepository(self.db_manager) if self.db_manager else None
+        if self.session_dir:
+            try:
+                from digital_keyboard import register_language_font
+                register_language_font(self.session_dir)
+            except Exception:
+                pass
+
+        old_transcribe = getattr(self, "transcribe_page", None)
+        if old_transcribe is not None:
+            old_transcribe.shutdown()
+        while self.pages.count():
+            old_page = self.pages.widget(0)
+            self.pages.removeWidget(old_page)
+            old_page.setParent(None)
+            old_page.deleteLater()
+        self._create_pages()
         self.statusBar().showMessage(f"Loaded: {self.project_name}", 4000)
 
     def closeEvent(self, event):

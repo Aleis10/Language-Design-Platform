@@ -1,35 +1,41 @@
+import logging
 import os
 import uuid
 from typing import Optional
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QPushButton,
-    QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox,
-    QAbstractItemView, QDialog, QFormLayout, QDialogButtonBox, QComboBox, QLabel,
-    QPlainTextEdit, QListWidget, QListWidgetItem, QInputDialog,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QMessageBox,
+    QAbstractItemView,
+    QDialog,
+    QFormLayout,
+    QDialogButtonBox,
+    QComboBox,
+    QLabel,
+    QPlainTextEdit,
+    QListWidget,
+    QListWidgetItem,
 )
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon
-from digital_keyboard import apply_conlang_to_fields, install_conlang_delegate, track_conlang_widget
+from digital_keyboard import apply_conlang_to_fields, install_conlang_delegate
 
-try:
-    from database.lexicon_db import LexiconRepository
-    from ui.components.media.glyph_audio import GlyphAudioWidget
-except ImportError:
-    from ..database.lexicon_db import LexiconRepository
-    from ..components.media.glyph_audio import GlyphAudioWidget
+from database.lexicon_db import LexiconRepository
+from ui.components.media.glyph_audio import GlyphAudioWidget
 
-try:
-    from ui.components.shared.button_styles import set_role
-    from ui.components.media.lexicon_image import (
-        ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
-    )
-    from ui.components.shared.table_utils import make_columns_resizable
-except ImportError:
-    from ..components.shared.button_styles import set_role
-    from ..components.media.lexicon_image import (
-        ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
-    )
-    from ..components.shared.table_utils import make_columns_resizable
+from ui.components.shared.button_styles import set_role
+from ui.components.media.lexicon_image import (
+    ImagePicker, ImagePreviewDialog, delete_image_file, resolve_path, thumbnail,
+)
+from ui.components.shared.table_utils import make_columns_resizable
+from ui.components.shared.styles import apply_page_style
+
+log = logging.getLogger(__name__)
 
 # table columns
 COL_HEADWORD, COL_IMAGE, COL_IPA, COL_POS, COL_MEANING, COL_ENGLISH, COL_AUDIO, COL_DESCRIPTION, COL_ID = range(9)
@@ -143,7 +149,7 @@ class _EntryDialog(QDialog):
             apply_conlang_to_fields(self, 12)
             install_conlang_delegate(self.audio_list, 14)
         except Exception as exc:
-            print(f"[font] lexicon dialog: {exc}")
+            log.warning(f"Could not apply the conlang font to the entry dialog: {exc}")
 
         self.input_ipa.clearFocus()
 
@@ -315,18 +321,12 @@ class LexiconPage(QWidget):
         os.makedirs(self.audio_dir, exist_ok=True)
 
         self._build_ui()
-        self._load_stylesheet()
+        apply_page_style(self, __file__, "lexicon_page.qss")
         self.refresh_table()
         try:
             apply_conlang_to_fields(self, 12)
         except Exception as exc:
-            print(f"[font] lexicon page: {exc}")
-
-    def _load_stylesheet(self):
-        style_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "lexicon_page.qss")
-        if os.path.exists(style_path):
-            with open(style_path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
+            log.warning(f"Could not apply the conlang font to the lexicon page: {exc}")
 
     def _build_ui(self):
         root = QVBoxLayout(self)
@@ -377,7 +377,7 @@ class LexiconPage(QWidget):
         try:
             install_conlang_delegate(self.table, 16)
         except Exception as exc:
-            print(f"[font] lexicon table: {exc}")
+            log.warning(f"Could not apply the conlang font to the lexicon table: {exc}")
         self.table.setObjectName("LexTable")
         self.table.setColumnCount(9)
         self.table.setHorizontalHeaderLabels(

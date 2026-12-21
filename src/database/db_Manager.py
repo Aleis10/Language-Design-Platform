@@ -67,5 +67,3 @@ class Database_Manager:
                 );
             """)
 
-          
-        print(f"Database is created at : {self.db_path}")

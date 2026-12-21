@@ -3,8 +3,8 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QMessageBox, QStackedWidget, QWidget
 )
-from PySide6.QtCore import Qt
 from ui.components.dialogs.dark_file_dialog import open_dark_dialog
+from ui.components.shared.styles import apply_page_style
 
 class ProjectHub(QDialog):
     def __init__(self, parent=None):
@@ -100,13 +100,7 @@ class ProjectHub(QDialog):
 
         main_layout.addWidget(self.stack)
 
-        self._load_stylesheet()
-
-    def _load_stylesheet(self):
-        style_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style", "project_hub.qss")
-        if os.path.exists(style_path):
-            with open(style_path, "r", encoding="utf-8") as f:
-                self.setStyleSheet(f.read())
+        apply_page_style(self, __file__, "project_hub.qss")
 
     def _browse_save_location(self):
             suggested_name = self.input_name.text().strip().lower().replace(" ", "_") or "untitled_language"

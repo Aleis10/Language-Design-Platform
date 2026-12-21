@@ -1,10 +1,6 @@
 import uuid
-import os
 from typing import Optional, Dict, Any, List
-try:
-    from database.db_Manager import Database_Manager
-except ImportError:
-    from .db_Manager import Database_Manager
+from database.db_Manager import Database_Manager
 
 class GlyphRepository:
     def __init__(self, db_manager: Database_Manager):

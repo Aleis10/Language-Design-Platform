@@ -16,19 +16,19 @@ from PySide6.QtWidgets import (
     QComboBox, QLabel, QInputDialog,
 )
 
-from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 
 from .font_assembly import assemble_ttf
 from .typeface_style import (
-    DEFAULT_STYLE, advance_width, make_point_transform, normalize_style, space_advance, thickness_factor,
+    advance_width,
+    make_point_transform,
+    normalize_style,
+    space_advance,
+    thickness_factor,
 )
 
-try:
-    from ui.components.canvas.glyph_canvas import VectorStroke
-except ImportError:
-    from ..ui.components.canvas.glyph_canvas import VectorStroke
+from ui.components.canvas.glyph_canvas import VectorStroke
 
 # Font constants
 PPUA_START = 0xE000

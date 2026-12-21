@@ -1,17 +1,37 @@
+import logging
 import json
 import math
 import xml.etree.ElementTree as ET
 from typing import List, Dict, Any, Optional
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QSlider,
-    QLabel, QToolButton, QButtonGroup, QFrame, QFileDialog, QMessageBox,
-    QGraphicsView, QGraphicsScene, QGraphicsPathItem, QGraphicsItem,
-    QDoubleSpinBox, QCheckBox, QApplication, QComboBox
+    QWidget,
+    QHBoxLayout,
+    QPushButton,
+    QSlider,
+    QLabel,
+    QButtonGroup,
+    QMessageBox,
+    QGraphicsView,
+    QGraphicsScene,
+    QGraphicsPathItem,
+    QGraphicsItem,
+    QDoubleSpinBox,
+    QCheckBox,
+    QApplication,
+    QComboBox,
 )
 from PySide6.QtCore import Qt, QPointF, Signal, QRectF, QSize
 from PySide6.QtGui import (
-    QPainter, QPen, QColor, QPainterPath, QPaintEvent, QKeyEvent, QCursor,
-    QMouseEvent, QPixmap, QBrush, QTransform, QFont
+    QPainter,
+    QPen,
+    QColor,
+    QPainterPath,
+    QKeyEvent,
+    QCursor,
+    QMouseEvent,
+    QPixmap,
+    QBrush,
+    QFont,
 )
 from PySide6.QtSvg import QSvgRenderer
 
@@ -25,10 +45,9 @@ from .canvas_math import (
 )
 
 
-try:
-    from ui.components.shared.button_styles import set_role
-except ImportError:
-    from ..shared.button_styles import set_role
+from ui.components.shared.button_styles import set_role
+
+log = logging.getLogger(__name__)
 
 class VectorStroke:
     # points are the drawn points, or, when `bezier` is true, the control points of a chain of cubic
@@ -864,7 +883,7 @@ class GlyphCanvasWidget(QGraphicsView):
             self.external_svg_renderer = QSvgRenderer(svg_bytes)
             self.viewport().update()
         except Exception as e:
-            print(f"[GlyphCanvasWidget] Error rendering external SVG: {e}")
+            log.warning(f"Error rendering external SVG: {e}")
 
     def render_thumbnail(self, size: int = 100) -> QPixmap:
         pixmap = QPixmap(size, size)

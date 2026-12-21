@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import json
@@ -6,7 +7,9 @@ import shutil
 import hashlib
 import sqlite3
 from datetime import datetime, timezone
-from typing import Dict, Any, Tuple, Optional
+from typing import Tuple
+
+log = logging.getLogger(__name__)
 
 def get_cache_root() -> str:
     cache_dir = os.path.expanduser("~/.cache/lexicography_platform/sessions")
@@ -107,7 +110,7 @@ class ProjectArchiveManager:
                     project_name = meta.get("project_name", project_name)
                     db_relative = meta.get("db_path", db_relative)
             except Exception as e:
-                print(f"[ProjectArchiveManager] Manifest read warning: {e}")
+                log.warning(f"Manifest read warning: {e}")
 
         db_path = os.path.join(session_dir, db_relative)
         if not os.path.exists(db_path):
@@ -141,7 +144,7 @@ class ProjectArchiveManager:
                         conn.commit()
                         conn.close()
                     except Exception as e:
-                        print(f"[ProjectArchiveManager] SQLite checkpoint note: {e}")
+                        log.warning(f"SQLite checkpoint note: {e}")
 
         manifest_path = os.path.join(session_dir, "manifest.json")
         manifest = {}

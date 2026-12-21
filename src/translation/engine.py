@@ -9,7 +9,6 @@ are later steps. Nothing in this file depends on Qt.
 """
 from __future__ import annotations
 
-import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from .analyzer import SimpleAnalyzer

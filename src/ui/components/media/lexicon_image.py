@@ -6,10 +6,7 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-try:
-    from ui.components.shared.button_styles import set_role
-except ImportError:
-    from ..shared.button_styles import set_role
+from ui.components.shared.button_styles import set_role
 
 IMAGE_FOLDER = os.path.join("images", "raster")      # inside the project folder, so it travels in the .langarc
 MAX_SIDE = 512                                       # saved copies are shrunk to this

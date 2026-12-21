@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import wave
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 MODEL_CHOICES: List[str] = ["tiny.en", "base.en", "small.en", "medium.en", "tiny", "base", "small"]
 

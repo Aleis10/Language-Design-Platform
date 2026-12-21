@@ -1,10 +1,7 @@
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QPushButton
 
-try:
-    from ui.components.shared.tool_icons import asset_icon
-except ImportError:                      # imported as a package
-    from .tool_icons import asset_icon
+from ui.components.shared.tool_icons import asset_icon
 
 # One place for the colours of the buttons:
 #   primary (blue)   add, create, open, edit

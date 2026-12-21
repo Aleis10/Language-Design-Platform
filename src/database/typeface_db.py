@@ -1,9 +1,6 @@
 import json
 from typing import Any, Dict
-try:
-    from database.db_Manager import Database_Manager
-except ImportError:
-    from .db_Manager import Database_Manager
+from database.db_Manager import Database_Manager
 
 
 class TypefaceRepository:
