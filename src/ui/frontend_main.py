@@ -25,6 +25,8 @@ from .pages.transcribe_page import TranscribePage
 from .pages.history_page import HistoryPage
 
 from database.glyph_db import GlyphRepository
+from database.typeface_db import TypefaceRepository
+from digital_keyboard import export_font_file, get_fonts_dir, register_language_font
 from database.lexicon_db import LexiconRepository
 from database.keyboard_db import KeyboardRepository
 from database.grammar_db import GrammarRepository
@@ -609,6 +611,9 @@ class MainWindow(QMainWindow):
         action_save_as.setShortcut(QKeySequence("Ctrl+Shift+S"))
         action_save_as.triggered.connect(self.action_save_as)
 
+        action_export_font = QAction("Export Font (TTF)...", self)
+        action_export_font.triggered.connect(self.action_export_font)
+
         action_version = QAction("Save Version...", self)
         action_version.setShortcut(QKeySequence("Ctrl+Alt+S"))
         action_version.triggered.connect(self._menu_save_version)
@@ -621,6 +626,7 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(action_save)
         file_menu.addAction(action_save_as)
+        file_menu.addAction(action_export_font)
         file_menu.addSeparator()
         file_menu.addAction(action_version)
         file_menu.addAction(action_history)
@@ -726,6 +732,40 @@ class MainWindow(QMainWindow):
                 QMessageBox.information(self, "Saved", f"Copy saved to:\n{new_path}")
             except Exception as e:
                 QMessageBox.critical(self, "Save Error", f"Failed to save copy:\n{e}")
+
+    def action_export_font(self):
+        if not (self.session_dir and self.glyph_repo and self.language_id):
+            QMessageBox.information(self, "Export Font", "Open a .langarc project first.")
+            return
+        self._flush_pending_edits()     # include the glyph that is still open in the studio
+        glyph_rows = self.glyph_repo.get_all_glyphs(self.language_id)
+        if not glyph_rows:
+            QMessageBox.information(self, "Export Font", "Draw at least one glyph first.")
+            return
+
+        family = (self.project_name or "").strip() or "My Language"
+        file_name = "".join(c if c.isalnum() or c in " -_" else "_" for c in family)
+        path = open_dark_dialog(
+            self, "Export Font", f"{file_name}.ttf", "TrueType Font (*.ttf)", save_mode=True
+        )
+        if not path:
+            return
+        if not path.lower().endswith(".ttf"):
+            path += ".ttf"
+            # the dialog only asked about the name without .ttf
+            if os.path.exists(path) and QMessageBox.question(
+                self, "Export Font", f"Replace the existing file?\n{path}"
+            ) != QMessageBox.StandardButton.Yes:
+                return
+
+        try:
+            style = TypefaceRepository(self.db_manager).get(self.language_id)
+            count = export_font_file(glyph_rows, get_fonts_dir(self.session_dir), path, family, style)
+            register_language_font(self.session_dir)
+        except Exception as e:
+            QMessageBox.critical(self, "Export Font", f"Could not export the font:\n{e}")
+            return
+        QMessageBox.information(self, "Export Font", f"Exported {count} glyphs to:\n{path}")
 
     def action_new_project(self):
         reply = QMessageBox.question(

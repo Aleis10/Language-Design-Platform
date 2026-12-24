@@ -1,11 +1,3 @@
-"""Saved versions of a project (snapshots) and restoring them.
-
-A version is a zip of the project's working folder (database, audio, pictures, fonts ...) plus a small
-JSON file that describes it. Versions live in `<working folder>/versions/`, so they are packed into the
-.langarc together with the rest of the project and travel with it.
-
-There is no Qt in here, so all of it can be tested without a window.
-"""
 import hashlib
 import json
 import os

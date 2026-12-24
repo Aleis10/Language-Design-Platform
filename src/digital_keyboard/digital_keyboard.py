@@ -220,7 +220,7 @@ def strokes_to_ttf(
             cmapping[cp] = gname_clean
             cp += 1
 
-    assemble_ttf(pen_map, glyph_order, cmapping, advances, units_per_em, family, PS_NAME, output_path,
+    assemble_ttf(pen_map, glyph_order, cmapping, advances, units_per_em, family, _ps_name(family), output_path,
                  space_advance(style))
     return {gname: cp for cp, gname in cmapping.items()}
 
@@ -240,6 +240,14 @@ def _sanitize_glyph_name(name: str) -> str:
     if s[0].isdigit():
         s = "g" + s
     return s[:63]
+
+
+def _ps_name(family: str) -> str:
+    # PostScript names must be short ASCII; names in other scripts get a hash so two languages never clash
+    clean = re.sub(r"[^A-Za-z0-9-]", "", family)
+    if family.isascii() and clean:
+        return clean[:63]
+    return f"{PS_NAME}-{hashlib.sha1(family.encode('utf-8')).hexdigest()[:8]}"
 
 
 def build_font_from_strokes(
@@ -451,6 +459,35 @@ def build_preview_font(
     strokes_by_name, cp_by_name, current, _next_cp = _prepare_glyph_set(glyph_rows, fonts_dir, family)
     build_font_from_strokes(strokes_by_name, out_path, family=family, codepoints=cp_by_name, style=style)
     return current
+
+
+def export_font_file(
+    glyph_rows: List[Dict],
+    fonts_dir: str,
+    dest_path: str,
+    family: str,
+    style: Optional[Dict] = None,
+) -> int:
+    # A font to install outside the app. It has the same codepoints as the project's own font, so text
+    # typed in the app displays correctly with it. Returns the number of glyphs.
+    export_language_font(glyph_rows, fonts_dir, style=style)     # rebuild first: new glyphs get a saved code
+    current = build_preview_font(glyph_rows, fonts_dir, dest_path, style=style, family=family)
+    _fit_vertical_metrics(dest_path)
+    return len(current)
+
+
+def _fit_vertical_metrics(path: str) -> None:
+    # Other programs cut off whatever lies outside the line metrics, so widen them to fit every glyph
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(path)
+    head, hhea, os2 = font["head"], font["hhea"], font["OS/2"]
+    top = max(hhea.ascent, head.yMax)
+    bottom = min(hhea.descent, head.yMin)
+    hhea.ascent = os2.sTypoAscender = os2.usWinAscent = top
+    hhea.descent = os2.sTypoDescender = bottom
+    os2.usWinDescent = -bottom
+    font.save(path)
 
 
 def register_preview_font(path: str) -> Optional[str]:
