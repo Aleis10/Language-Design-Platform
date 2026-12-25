@@ -1,3 +1,11 @@
+"""Saved versions of a project (snapshots) and restoring them.
+
+A version is a zip of the project's working folder (database, audio, pictures, fonts ...) plus a small
+JSON file that describes it. Versions live in `<working folder>/versions/`, so they are packed into the
+.langarc together with the rest of the project and travel with it.
+
+There is no Qt in here, so all of it can be tested without a window.
+"""
 import hashlib
 import json
 import os
@@ -195,7 +203,8 @@ class VersionManager:
         return {"stats": stats, "change": change, "edited": edited}
 
     # ------------------------------------------------------------------ creating
-    def create_version(self, name: str = "", note: str = "", kind: str = KIND_NAMED) -> Dict[str, Any]:
+    def create_version(self, name: str = "", note: str = "", kind: str = KIND_NAMED,
+                       edited_by: str = "") -> Dict[str, Any]:
         self._require_enabled()
         os.makedirs(self.versions_path, exist_ok=True)
         now = datetime.now()
@@ -220,6 +229,7 @@ class VersionManager:
         meta = {
             "name": (name or "").strip() or f"Version {now.strftime('%d %b %H:%M')}",
             "note": (note or "").strip(),
+            "edited_by": (edited_by or "").strip(),
             "kind": kind,
             "created_at": now.strftime("%Y-%m-%d %H:%M:%S"),
             "stats": stats,
@@ -249,7 +259,8 @@ class VersionManager:
             source.close()
 
     # ------------------------------------------------------------------ changing
-    def rename_version(self, version_id: str, name: Optional[str] = None, note: Optional[str] = None) -> Dict[str, Any]:
+    def rename_version(self, version_id: str, name: Optional[str] = None, note: Optional[str] = None,
+                       edited_by: Optional[str] = None) -> Dict[str, Any]:
         self.get_version(version_id)
         with open(self._json_path(version_id), "r", encoding="utf-8") as f:
             meta = json.load(f)
@@ -259,6 +270,8 @@ class VersionManager:
                 meta["kind"] = KIND_NAMED               # a version you name yourself is kept
         if note is not None:
             meta["note"] = note.strip()
+        if edited_by is not None:
+            meta["edited_by"] = edited_by.strip()
         with open(self._json_path(version_id), "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2)
         return self.get_version(version_id)

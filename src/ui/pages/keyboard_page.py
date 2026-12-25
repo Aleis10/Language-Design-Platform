@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QToolButton,
     QSizePolicy,
 )
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QEvent, QObject
 from PySide6.QtGui import QIcon, QPixmap, QPainter
 from digital_keyboard import apply_conlang_to_fields, track_conlang_combo
 from PySide6.QtSvg import QSvgRenderer
@@ -59,6 +59,37 @@ def _render_glyph_icon(svg_data: str, size: int = 40) -> Optional[QIcon]:
     except Exception:
         return None
 
+_LIST_ROWS = 16
+_SPECIAL_KEYS = {Qt.Key.Key_Tab: "Tab", Qt.Key.Key_CapsLock: "Caps", Qt.Key.Key_Shift: "Shift",
+                 Qt.Key.Key_Alt: "Alt", Qt.Key.Key_AltGr: "Alt"}
+
+
+def _lengthen_list(combo):    # taller drop list
+    combo.setMaxVisibleItems(_LIST_ROWS)
+    combo.setStyleSheet("QComboBox { combobox-popup: 0; }")
+
+
+class _KeyJump(QObject):    # press key, highlight
+    def __init__(self, combo):
+        super().__init__(combo)
+        self.combo = combo
+        combo.view().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.Type.KeyPress, QEvent.Type.ShortcutOverride):
+            code = _SPECIAL_KEYS.get(event.key())
+            if code is None and 0x20 < event.key() < 0x7f:
+                code = chr(event.key()).lower()
+            row = self.combo.findData(code) if code else -1
+            if row >= 0:
+                view = self.combo.view()
+                view.setCurrentIndex(self.combo.model().index(row, 0))
+                view.scrollTo(view.currentIndex())
+                event.accept()
+                return True
+        return False
+
+
 class _AssignDialog(QDialog):
 
     def __init__(self, parent=None, key_code: str = "", available_glyphs=None, current: Optional[dict] = None,
@@ -80,14 +111,9 @@ class _AssignDialog(QDialog):
             label = f"{name} — {meaning}" if meaning else name
             icon = _render_glyph_icon(g.get("svg_data", ""), 24)
             self.combo_glyph.addItem(icon if icon else QIcon(), label, g.get("id"))
+        _lengthen_list(self.combo_glyph)
         form.addRow("Glyph for this key:", self.combo_glyph)
         track_conlang_combo(self.combo_glyph, 12)
-
-        hint = QLabel("Only pick a glyph. Clicking this key will type that glyph "
-                      "(after Save rebuilds the language font).")
-        hint.setWordWrap(True)
-        hint.setStyleSheet("color: #777; font-size: 11px;")
-        form.addRow(hint)
 
         if current and current.get("glyph_id"):
             idx = self.combo_glyph.findData(current["glyph_id"])
@@ -179,6 +205,10 @@ class _ComboRow(QWidget):
         self.combo_dead = self._make_combo(key_items, "(choose key)", dead)
         self.combo_base = self._make_combo(key_items, "(choose key)", base)
         self.combo_result = self._make_combo(glyph_items, "(choose glyph)", glyph_id)
+        _lengthen_list(self.combo_result)
+        for combo in (self.combo_dead, self.combo_base):
+            _lengthen_list(combo)
+            _KeyJump(combo)
 
         lay.addWidget(self.combo_mode)
         lay.addWidget(self.combo_dead, 1)

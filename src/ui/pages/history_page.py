@@ -2,7 +2,7 @@ import html
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QPalette, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
@@ -10,31 +10,41 @@ from PySide6.QtWidgets import (
 
 from ui.components.shared.button_styles import set_role
 from ui.components.shared.table_utils import make_columns_resizable
-from database.version_manager import STAT_TABLES, VersionError, VersionManager, format_size
+from database.version_manager import STAT_TABLES, VersionError, VersionManager
 from ui.components.shared.styles import apply_page_style
 
-COL_WHEN, COL_NAME, COL_CHANGES, COL_SIZE = range(4)
+COL_WHEN, COL_NAME, COL_EDITOR, COL_CHANGES = range(4)
 _KEEP = object()        # refresh(): keep the selected row
 _NEWEST = object()      # refresh(): select the newest saved version
-KIND_TAGS = {"named": ("Named", "#dbeafe", "#0b4f8a"), "auto": ("Auto", "#e4e7eb", "#444444"),
+KIND_TAGS = {"auto": ("Auto", "#e4e7eb", "#444444"),
              "safety": ("Auto", "#e4e7eb", "#444444")}
 STAT_LABELS = {"words": "words", "glyphs": "glyphs", "rules": "rules", "exceptions": "exceptions"}
 
 
 class VersionDialog(QDialog):
-    """Name and note of a version (used for Save Version and for Rename)."""
+    # version details dialog
 
-    def __init__(self, title: str, name: str = "", note: str = "", button_text: str = "Save", parent=None):
+    def __init__(self, title: str, name: str = "", note: str = "", button_text: str = "Save", parent=None,
+                 edited_by: str = ""):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setMinimumWidth(420)
         form = QFormLayout(self)
         self.input_name = QLineEdit(name)
-        self.input_name.setPlaceholderText("e.g. Grammar demo ready")
+        self.input_name.setPlaceholderText("Added symbol")
+        self.input_editor = QLineEdit(edited_by)
         self.input_note = QPlainTextEdit(note)
-        self.input_note.setPlaceholderText("Optional: what is special about this version")
+        self.input_note.setPlaceholderText("Optional")
         self.input_note.setFixedHeight(80)
+        self.input_note.setStyleSheet(      # white note box
+            "QPlainTextEdit { background-color: #ffffff; color: #111111;"
+            " border: 1px solid #c8c8c8; border-radius: 4px; }"
+            "QPlainTextEdit:focus { border: 1px solid #2a82da; }")
+        palette = self.input_note.palette()      # grey hint text
+        palette.setColor(QPalette.ColorRole.PlaceholderText, QColor("#888888"))
+        self.input_note.setPalette(palette)
         form.addRow("Name:", self.input_name)
+        form.addRow("Edited by:", self.input_editor)
         form.addRow("Note:", self.input_note)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
@@ -49,8 +59,9 @@ class VersionDialog(QDialog):
         form.addRow(buttons)
         self.input_name.setFocus()
 
-    def values(self) -> Tuple[str, str]:
-        return self.input_name.text().strip(), self.input_note.toPlainText().strip()
+    def values(self) -> Tuple[str, str, str]:
+        return (self.input_name.text().strip(), self.input_editor.text().strip(),
+                self.input_note.toPlainText().strip())
 
 
 class HistoryPage(QWidget):
@@ -100,14 +111,14 @@ class HistoryPage(QWidget):
 
         self.table = QTableWidget(0, 4)
         self.table.setObjectName("HiTable")
-        self.table.setHorizontalHeaderLabels(["WHEN", "NAME", "CHANGES", "SIZE"])
+        self.table.setHorizontalHeaderLabels(["WHEN", "NAME", "EDITED BY", "CHANGES"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.verticalHeader().setDefaultSectionSize(44)
-        make_columns_resizable(self.table, widths=[115, 235, 190, 70])
+        make_columns_resizable(self.table, widths=[115, 235, 110, 190])
         self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.table.itemSelectionChanged.connect(self._on_selection_changed)
         body.addWidget(self.table, 1)
@@ -123,11 +134,15 @@ class HistoryPage(QWidget):
         self.lbl_name.setWordWrap(True)
         self.lbl_when = QLabel("")
         self.lbl_when.setObjectName("HiSub")
+        self.lbl_editor = QLabel("")
+        self.lbl_editor.setObjectName("HiSub")
+        self.lbl_editor.setWordWrap(True)
         self.lbl_note = QLabel("")
         self.lbl_note.setObjectName("HiSub")
         self.lbl_note.setWordWrap(True)
         sl.addWidget(self.lbl_name)
         sl.addWidget(self.lbl_when)
+        sl.addWidget(self.lbl_editor)
         sl.addWidget(self.lbl_note)
 
         grid = QGridLayout()
@@ -210,16 +225,19 @@ class HistoryPage(QWidget):
 
     def _fill_row(self, row: int, entry: Dict[str, Any]) -> None:
         if entry.get("current"):
-            when, size, changes = "Now", "", entry.get("change", "")
+            when, editor, changes = "Now", "", entry.get("change", "")
             name_html = "<b>Current project</b>"
         else:
-            when, size, changes = entry.get("when", ""), format_size(entry.get("size", 0)), entry.get("change", "")
-            label, background, colour = KIND_TAGS.get(entry.get("kind", "named"), KIND_TAGS["named"])
+            when, editor, changes = entry.get("when", ""), entry.get("edited_by", ""), entry.get("change", "")
             name = html.escape(entry.get("name", ""))
             if entry.get("kind") == "named":
                 name = f"<b>{name}</b>"
-            name_html = (f"{name} &nbsp;<span style='background-color:{background}; color:{colour}; "
-                         f"font-size:11px;'>&nbsp;{label}&nbsp;</span>")
+            name_html = name
+            tag = KIND_TAGS.get(entry.get("kind"))
+            if tag:
+                label, background, colour = tag
+                name_html += (f" &nbsp;<span style='background-color:{background}; color:{colour}; "
+                              f"font-size:11px;'>&nbsp;{label}&nbsp;</span>")
         self.table.setItem(row, COL_WHEN, QTableWidgetItem(when))
         name_label = QLabel(name_html)
         name_label.setObjectName("HiNameCell")
@@ -227,7 +245,7 @@ class HistoryPage(QWidget):
         name_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.table.setCellWidget(row, COL_NAME, name_label)
         self.table.setItem(row, COL_NAME, QTableWidgetItem(""))
-        for col, text in ((COL_CHANGES, changes), (COL_SIZE, size)):
+        for col, text in ((COL_EDITOR, editor), (COL_CHANGES, changes)):
             item = QTableWidgetItem(text)
             item.setForeground(QColor("#666666"))
             self.table.setItem(row, col, item)
@@ -259,14 +277,18 @@ class HistoryPage(QWidget):
             kind = "saved by you" if entry.get("kind") == "named" else "saved automatically"
             self.lbl_when.setText(f"{entry.get('when', '')} - {kind}")
             self.lbl_note.setText(entry.get("note", ""))
+        editor = "" if is_current else entry.get("edited_by", "")
+        self.lbl_editor.setText(f"Edited by: {editor}" if editor else "")
+        self.lbl_editor.setTextFormat(Qt.TextFormat.PlainText)
+        self.lbl_editor.setVisible(bool(editor))
         self.lbl_note.setVisible(bool(self.lbl_note.text()))
         for widget in (self.btn_restore, self.lbl_restore_hint, self._action_row):
             widget.setVisible(not is_current)
 
     # ------------------------------------------------------------------ actions
     def _ask_version_details(self, title: str, name: str = "", note: str = "",
-                             button_text: str = "Save") -> Optional[Tuple[str, str]]:
-        dlg = VersionDialog(title, name, note, button_text, self)
+                             button_text: str = "Save", edited_by: str = "") -> Optional[Tuple[str, str, str]]:
+        dlg = VersionDialog(title, name, note, button_text, self, edited_by)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             return dlg.values()
         return None
@@ -290,11 +312,11 @@ class HistoryPage(QWidget):
         details = self._ask_version_details("Save Version", button_text="Save")
         if details is None:
             return None
-        name, note = details
+        name, editor, note = details
         self._prepare()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            version = self.manager.create_version(name, note)
+            version = self.manager.create_version(name, note, edited_by=editor)
         except VersionError as exc:
             self._error(str(exc))
             return None
@@ -307,11 +329,12 @@ class HistoryPage(QWidget):
         entry = self.selected_entry()
         if not entry or entry.get("current"):
             return
-        details = self._ask_version_details("Rename Version", entry.get("name", ""), entry.get("note", ""), "Save")
+        details = self._ask_version_details("Rename Version", entry.get("name", ""), entry.get("note", ""), "Save",
+                                            entry.get("edited_by", ""))
         if details is None:
             return
         try:
-            self.manager.rename_version(entry["id"], name=details[0], note=details[1])
+            self.manager.rename_version(entry["id"], name=details[0], edited_by=details[1], note=details[2])
         except VersionError as exc:
             self._error(str(exc))
         self.refresh(select_id=entry["id"])

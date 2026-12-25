@@ -371,6 +371,9 @@ class MainWindow(QMainWindow):
         if et == QEvent.Type.ApplicationDeactivate and self._held_keys:
             self._held_keys = []
             self._refresh_osk_layer()
+        # open lists keep keys
+        if et == QEvent.Type.KeyPress and QApplication.activePopupWidget() is not None:
+            return super().eventFilter(obj, event)
         if et in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) and self.osk is not None:
             key_code = self._qkey_to_key_code(event)
             is_trigger = bool(key_code) and key_code in self._trigger_modes

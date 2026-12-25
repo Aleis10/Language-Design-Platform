@@ -292,7 +292,10 @@ class KeyboardRepository:
         with self.db_manager.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT id, name, meaning, ipa_reading, svg_data FROM glyphs WHERE language_id = ? ORDER BY name;",
+                # glyph page order
+                "SELECT g.id, g.name, g.meaning, g.ipa_reading, g.svg_data FROM glyphs g "
+                "LEFT JOIN glyph_groups gr ON gr.id = g.group_id WHERE g.language_id = ? "
+                "ORDER BY gr.position, gr.created_at, gr.id, g.position, g.created_at;",
                 (language_id,),
             )
             return [dict(row) for row in cursor.fetchall()]
