@@ -1,10 +1,19 @@
+"""Transcribe & Translate page.
+
+    speak or type English  ->  (Whisper)  ->  English text  ->  translation engine  ->  conlang words
+
+* Speech to text needs `pip install faster-whisper`; typing always works.
+* The word table shows what each English word matched and how it was inflected. Double-click an
+  ambiguous word to pick another entry; double-click an unknown word to add it to the lexicon.
+* Words currently come out in English word order (word order is a later engine step).
+"""
 import os
 import tempfile
 import time
 from typing import Any, Dict, List, Optional
 
 from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -22,14 +31,17 @@ from PySide6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
+from database.glyph_db import GlyphRepository
 from database.transcribe_db import DEFAULTS
-from digital_keyboard import install_conlang_delegate, track_conlang_widget
+from digital_keyboard import install_conlang_delegate, load_font_mapping, track_conlang_widget
 from translation import TranslationEngine
 from translation.speech import WhisperBackend
+from ui.components.media.sentence_audio import SentencePlayer, build_playlist
 from ui.components.shared.tool_icons import asset_icon
 
 from .lexicon_page import add_entry_via_dialog
@@ -225,6 +237,9 @@ class TranscribePage(QWidget):
         self._engine: Optional[TranslationEngine] = None
         self.last_translation = None
         self._row_to_word: List[int] = []
+        self._player = SentencePlayer(self)
+        self._player.word_started.connect(self._highlight_word)
+        self._player.finished.connect(self._on_playback_finished)
 
         self.speech = WhisperBackend()
         self._mic: Optional[MicRecorder] = None
@@ -314,6 +329,10 @@ class TranscribePage(QWidget):
         lay.addWidget(self.lbl_gloss)
 
         copy_row = QHBoxLayout()
+        self.btn_play = QPushButton("Play")
+        set_role(self.btn_play, "primary")
+        self.btn_play.clicked.connect(self._toggle_play)
+        copy_row.addWidget(self.btn_play)
         btn_copy = QPushButton("Copy conlang text")
         set_role(btn_copy, "neutral")
         btn_copy.clicked.connect(lambda: QApplication.clipboard().setText(self.output_text.toPlainText()))
@@ -406,11 +425,52 @@ class TranscribePage(QWidget):
         self._clear_output()
 
     def _clear_output(self) -> None:
+        self._player.stop()
         self.last_translation = None
         self._row_to_word = []
         self.output_text.setPlainText("")
         self.lbl_gloss.setText("")
         self.table.setRowCount(0)
+
+    def _toggle_play(self) -> None:
+        if self._player.playing:
+            self._player.stop()
+            return
+        if self.last_translation is None and self.translate_text(self.input_text.toPlainText()) is None:
+            return
+        glyphs = GlyphRepository(self.lexicon_repo.db_manager).get_all_glyphs(self.language_id)
+        clips, missing = build_playlist(self.last_translation.words, self.lexicon_repo, glyphs,
+                                        load_font_mapping(self.data_dir), self.data_dir)
+        self.lbl_status.setText("No sound for: " + ", ".join(dict.fromkeys(missing)) if missing else "")
+        if clips:
+            self.btn_play.setText("Stop")
+            self._player.play(clips)
+
+    def _highlight_word(self, index: int) -> None:    # mark spoken word
+        text = self.output_text.toPlainText()
+        end = 0
+        for i, w in enumerate(self.last_translation.words[:index + 1]):
+            if not w.form or w.status == "dropped":
+                continue
+            start = text.find(w.form, end)
+            if start < 0:
+                return
+            end = start + len(w.form)
+        mark = QTextEdit.ExtraSelection()
+        mark.format = QTextCharFormat()
+        mark.format.setBackground(QColor("#ffe08a"))
+        mark.cursor = QTextCursor(self.output_text.document())
+        mark.cursor.setPosition(start)
+        mark.cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        self.output_text.setExtraSelections([mark])
+
+    def _on_playback_finished(self) -> None:
+        self.btn_play.setText("Play")
+        self.output_text.setExtraSelections([])
+
+    def hideEvent(self, event) -> None:    # stop when leaving
+        self._player.stop()
+        super().hideEvent(event)
 
     @staticmethod
     def _via(word) -> str:
@@ -435,6 +495,7 @@ class TranscribePage(QWidget):
         return "; ".join(parts)
 
     def _render(self) -> None:
+        self._player.stop()
         t = self.last_translation
         self.output_text.setPlainText(t.conlang_text)
         self.lbl_gloss.setText(t.gloss_text)
