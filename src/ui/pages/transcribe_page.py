@@ -1,12 +1,3 @@
-"""Transcribe & Translate page.
-
-    speak or type English  ->  (Whisper)  ->  English text  ->  translation engine  ->  conlang words
-
-* Speech to text needs `pip install faster-whisper`; typing always works.
-* The word table shows what each English word matched and how it was inflected. Double-click an
-  ambiguous word to pick another entry; double-click an unknown word to add it to the lexicon.
-* Words currently come out in English word order (word order is a later engine step).
-"""
 import os
 import tempfile
 import time

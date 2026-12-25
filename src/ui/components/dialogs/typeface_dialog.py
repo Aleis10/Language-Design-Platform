@@ -60,12 +60,11 @@ class TypefaceDialog(QDialog):
         title.setObjectName("TfTitle")
         root.addWidget(title)
 
-        # the test text: three lines
+     
         self.test_text = QPlainTextEdit()
         self.test_text.setObjectName("TfTest")
         root.addWidget(self.test_text)
 
-        # a row of tools for the test text
         tools = QHBoxLayout()
         tools.setSpacing(8)
         self.btn_all = QPushButton("Insert all glyphs")

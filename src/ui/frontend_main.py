@@ -37,7 +37,7 @@ from database.version_manager import VersionManager
 log = logging.getLogger(__name__)
 
 
-HISTORY_PAGE_INDEX = 6       # the History page is the 7th page of the stack (and of the sidebar)
+HISTORY_PAGE_INDEX = 6       
 
 
 class MainWindow(QMainWindow):
@@ -177,9 +177,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("No language loaded; cannot open OSK", 3000)
             self._set_kbd_button_checked(False)
             return
-        # normally the keyboard is a panel inside the main window, docked bottom-right (apps cannot
-        # place their own windows on Wayland). Over a modal popup it becomes a separate window
-        # parented to the popup, so the popup does not block it and it is not clipped to the popup.
+ 
+ 
         modal = QApplication.activeModalWidget()
         embedded = modal is None
         self.osk = OnScreenKeyboard(
