@@ -1,6 +1,6 @@
 import sys
 import os
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,6 +14,13 @@ from database.keyboard_db import KeyboardRepository
 from database.grammar_db import GrammarRepository
 from database.archive_manager import ProjectArchiveManager
 
+class PlainButtonStyle(QProxyStyle):    # no button icons
+    def styleHint(self, hint, option=None, widget=None, returnData=None):
+        if hint == QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons:
+            return 0
+        return super().styleHint(hint, option, widget, returnData)
+
+
 def load_stylesheet(app: QApplication, filepath: str) -> None:
     if os.path.exists(filepath):
         with open(filepath, "r", encoding="utf-8") as f:
@@ -21,6 +28,7 @@ def load_stylesheet(app: QApplication, filepath: str) -> None:
 
 def main():
     app = QApplication(sys.argv)
+    app.setStyle(PlainButtonStyle())
     from digital_keyboard import install_conlang_autofont
     install_conlang_autofont(app)   # conlang font for glyph text in message boxes / prompts
 

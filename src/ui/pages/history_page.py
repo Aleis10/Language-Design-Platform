@@ -14,8 +14,8 @@ from database.version_manager import STAT_TABLES, VersionError, VersionManager
 from ui.components.shared.styles import apply_page_style
 
 COL_WHEN, COL_NAME, COL_EDITOR, COL_CHANGES = range(4)
-_KEEP = object()        # refresh(): keep the selected row
-_NEWEST = object()      # refresh(): select the newest saved version
+_KEEP = object()        # keep the selected row
+_NEWEST = object()      # select the newest saved version
 KIND_TAGS = {"auto": ("Auto", "#e4e7eb", "#444444"),
              "safety": ("Auto", "#e4e7eb", "#444444")}
 STAT_LABELS = {"words": "words", "glyphs": "glyphs", "rules": "rules", "exceptions": "exceptions"}
@@ -73,12 +73,12 @@ class HistoryPage(QWidget):
         self.manager = manager
         self.prepare = prepare                  # called before a version is saved or restored (saves page edits)
         self.on_restored = on_restored          # called after a restore, so the window can reload its pages
-        self._rows: List[Dict[str, Any]] = []   # row 0 is the current project, then the versions, newest first
+        self._rows: List[Dict[str, Any]] = []   
         self._build_ui()
         apply_page_style(self, __file__, "history_page.qss")
         self.refresh()
 
-    # ------------------------------------------------------------------ build
+    # build
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -190,7 +190,7 @@ class HistoryPage(QWidget):
         body.addWidget(side)
         root.addWidget(self.body, 1)
 
-    # ------------------------------------------------------------------ data
+    # data
     def showEvent(self, event):
         super().showEvent(event)
         self.refresh()
@@ -371,6 +371,6 @@ class HistoryPage(QWidget):
             return
         QApplication.restoreOverrideCursor()
         if callable(self.on_restored):
-            self.on_restored(safety)            # the window reloads its pages (this page is replaced too)
+            self.on_restored(safety)            # the window reloads its pages
         else:
             self.refresh()

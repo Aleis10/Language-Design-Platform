@@ -3,11 +3,6 @@ from PySide6.QtWidgets import QLayout
 
 from ..canvas.canvas_math import flow_positions
 
-# A layout that places its widgets left to right and starts a new row when they no longer fit,
-# so a toolbar stays usable when the window gets narrow. The row breaking itself is the plain
-# function flow_positions in canvas_math.py. This follows the usual flow layout pattern from the Qt examples.
-
-
 class FlowLayout(QLayout):
     def __init__(self, parent=None, margin: int = 0, h_spacing: int = 8, v_spacing: int = 6):
         super().__init__(parent)
@@ -30,10 +25,9 @@ class FlowLayout(QLayout):
 
     def expandingDirections(self):
         try:
-            return Qt.Orientation(0)                  # does not want to grow: the usual answer for a flow layout
+            return Qt.Orientation(0)                  
         except (ValueError, TypeError):
-            return Qt.Orientation.Horizontal          # some PySide6 versions do not accept an empty flag
-
+            return Qt.Orientation.Horizontal          
     def hasHeightForWidth(self):
         return True
 

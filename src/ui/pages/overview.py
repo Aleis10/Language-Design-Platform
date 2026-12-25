@@ -118,7 +118,7 @@ class Overview_Page(QWidget):
         h_title = QLabel("History & Origins")
         h_title.setProperty("class", "section-title")
         self.text_history = AutoResizingTextEdit()
-        self.text_history.setPlaceholderText("Describe the historical origins and evolution of the language...")
+        self.text_history.setPlaceholderText("")
         h_layout.addWidget(h_title)
         h_layout.addWidget(self.text_history)
         self.cards_layout.addWidget(history_card)
@@ -130,7 +130,7 @@ class Overview_Page(QWidget):
         c_title = QLabel("Cultural Background & Usage")
         c_title.setProperty("class", "section-title")
         self.text_culture = AutoResizingTextEdit()
-        self.text_culture.setPlaceholderText("Describe cultural context, registers, societal usage, or idioms...")
+        self.text_culture.setPlaceholderText("")
         c_layout.addWidget(c_title)
         c_layout.addWidget(self.text_culture)
         self.cards_layout.addWidget(culture_card)
@@ -163,7 +163,6 @@ class Overview_Page(QWidget):
         self._autosave_timer.start()
 
     def flush_autosave(self):
-        # save at once if a change is still waiting
         if self._autosave_timer.isActive():
             self._autosave_timer.stop()
             self.save_data()
@@ -213,7 +212,6 @@ class Overview_Page(QWidget):
             )
 
     def save_data(self):
-        # this save covers any change still waiting for the autosave pause
         timer = getattr(self, "_autosave_timer", None)
         if timer is not None:
             timer.stop()
