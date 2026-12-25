@@ -99,7 +99,6 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.pages, stretch=1)
 
         self.setCentralWidget(central_widget)
-        QTimer.singleShot(0, self._auto_version)      # the state the project was opened in, kept as a version
 
         self.osk = None
         self.kbd_button = FloatingKeyboardButton()
@@ -653,20 +652,6 @@ class MainWindow(QMainWindow):
             on_restored=self._on_version_restored,
         )
 
-    def _auto_version(self):
-        """An automatic version when a project is opened, so the state it was opened in can be restored."""
-        manager = getattr(self, "version_manager", None)
-        if manager is None or not manager.enabled:
-            return
-        try:
-            manager.auto_snapshot("Session start")
-        except Exception as exc:                      # never stop the app from opening because of this
-            self.statusBar().showMessage(f"Could not save the automatic version: {exc}", 5000)
-            return
-        page = getattr(self, "history_page", None)
-        if page is not None and page.isVisible():
-            page.refresh()
-
     def _menu_save_version(self):
         if not self.version_manager.enabled:
             QMessageBox.information(self, "History", "Versions need a project opened from a .langarc file.")
@@ -869,7 +854,6 @@ class MainWindow(QMainWindow):
         self.db_path = db_path if "db_path" in locals() else archive_or_db_path
         self._update_window_title()
         self._rebuild_pages()
-        QTimer.singleShot(0, self._auto_version)
 
     def _create_pages(self):
         """Build every page and put it in the stack, in the same order as the sidebar."""
