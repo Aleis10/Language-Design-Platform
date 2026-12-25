@@ -25,7 +25,7 @@ from database.glyph_db import GlyphRepository
 from ui.components.canvas.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
 from ui.components.media.glyph_audio import GlyphAudioWidget
 from ui.components.dialogs.ipa_picker import IPAPickerDialog
-from ui.components.dialogs.dark_file_dialog import open_dark_dialog
+from ui.components.dialogs.dark_file_dialog import open_dark_dialog, apply_dark_theme
 from digital_keyboard import get_fonts_dir, register_language_font
 from ui.components.shared.button_styles import set_role, set_icon_button
 from ui.components.shared.styles import apply_page_style
@@ -506,7 +506,8 @@ class Glyphs_Page(QWidget):
         # Show a dialog to select a glyph
         dialog = QDialog(self)
         dialog.setWindowTitle("Add Existing Glyph")
-        dialog.setFixedSize(500, 400)
+        dialog.setMinimumWidth(500)
+        apply_dark_theme(dialog)
         
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -529,6 +530,7 @@ class Glyphs_Page(QWidget):
         btn_add = QPushButton("Add Glyph")
         set_role(btn_add, "primary")
         btn_add.clicked.connect(lambda: dialog.accept())
+        btn_add.setDefault(True)
         
         btn_box.addStretch()
         btn_box.addWidget(btn_cancel)

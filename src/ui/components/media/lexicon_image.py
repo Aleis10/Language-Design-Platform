@@ -4,12 +4,14 @@ from typing import Dict, List, Optional
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QImage, QPixmap
-from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from ui.components.dialogs.dark_file_dialog import open_dark_dialog
 from ui.components.shared.button_styles import set_role
 
 IMAGE_FOLDER = os.path.join("images", "raster")      # inside the project folder, so it travels in the .langarc
 MAX_SIDE = 512                                       # saved copies are shrunk to this
+
 FILE_FILTER = "Images (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;All files (*)"
 _EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
 _PREFIX = "lex_"
@@ -154,7 +156,7 @@ class ImagePicker(QWidget):
         self.btn_remove.setEnabled(bool(self._stored))
 
     def _choose(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose an image", "", FILE_FILTER)
+        path = open_dark_dialog(self, "Choose an image", "", FILE_FILTER)
         if path:
             self.set_file(path)
 

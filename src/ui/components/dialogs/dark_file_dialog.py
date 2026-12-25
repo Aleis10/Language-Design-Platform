@@ -2,6 +2,7 @@ import logging
 
 from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QPixmap
 from PySide6.QtWidgets import (
+    QDialog,
     QFileDialog,
     QFileIconProvider,   # PySide6 6.11: QtWidgets, NOT QtGui
     QFileSystemModel,
@@ -43,76 +44,77 @@ class WhiteFileIconProvider(QFileIconProvider):
 
 
 DARK_QSS = """
-QFileDialog {
+QDialog QWidget { background-color: #1e1e1e; color: #ffffff; }
+QDialog {
     background-color: #1e1e1e;
     color: #ffffff;
 }
-QFileDialog QLabel, QFileDialog QComboBox { color: #ffffff; }
-QFileDialog QLineEdit {
+QDialog QLabel, QDialog QComboBox { color: #ffffff; }
+QDialog QLineEdit {
     background-color: #121212; color: #ffffff;
     border: 1px solid #444444; border-radius: 4px; padding: 4px 8px;
     selection-background-color: #005999; selection-color: #ffffff;
 }
-QFileDialog QTreeView, QFileDialog QListView, QFileDialog QTableView {
+QDialog QTreeView, QDialog QListView, QDialog QTableView {
     background-color: #1a1a1a; color: #ffffff;
     alternate-background-color: #1e1e1e;
     selection-background-color: #005999; selection-color: #ffffff;
     border: 1px solid #333333; border-radius: 4px;
 }
-QFileDialog QTreeView::item, QFileDialog QListView::item, QFileDialog QTableView::item {
+QDialog QTreeView::item, QDialog QListView::item, QDialog QTableView::item {
     color: #ffffff;
 }
-QFileDialog QTreeView::item:hover, QFileDialog QListView::item:hover, QFileDialog QTableView::item:hover {
+QDialog QTreeView::item:hover, QDialog QListView::item:hover, QDialog QTableView::item:hover {
     background-color: #2a2a2a;
 }
-QFileDialog QHeaderView::section {
+QDialog QHeaderView::section {
     background-color: #242424; color: #ffffff;
     border: none; border-bottom: 1px solid #333333;
     padding: 4px 8px; font-weight: bold;
 }
-QFileDialog QComboBox {
+QDialog QComboBox {
     background-color: #2a2a2a; color: #ffffff;
     border: 1px solid #444444; border-radius: 4px; padding: 4px 8px;
 }
-QFileDialog QComboBox QAbstractItemView {
+QDialog QComboBox QAbstractItemView {
     background-color: #2a2a2a; color: #ffffff;
     border: 1px solid #444444;
     selection-background-color: #005999; selection-color: #ffffff;
 }
-QFileDialog QPushButton {
+QDialog QPushButton {
     background-color: #2a2a2a; color: #ffffff;
     border: 1px solid #444444; border-radius: 4px; padding: 5px 12px;
 }
-QFileDialog QPushButton:hover { background-color: #3a3a3a; border-color: #666666; }
-QFileDialog QPushButton:default {
+QDialog QPushButton:hover { background-color: #3a3a3a; border-color: #666666; }
+QDialog QPushButton:default {
     background-color: #007acc; border: 1px solid #007acc; font-weight: bold;
 }
-QFileDialog QToolBar { background-color: #1e1e1e; border: none; spacing: 6px; }
-QFileDialog QToolButton {
+QDialog QToolBar { background-color: #1e1e1e; border: none; spacing: 6px; }
+QDialog QToolButton {
     background-color: transparent; color: #ffffff;
     border: none; border-radius: 4px; padding: 4px;
 }
-QFileDialog QToolButton:hover { background-color: #333333; }
-QFileDialog QStatusBar { background-color: #1e1e1e; color: #bbbbbb; }
-QFileDialog QScrollBar:vertical {
+QDialog QToolButton:hover { background-color: #333333; }
+QDialog QStatusBar { background-color: #1e1e1e; color: #bbbbbb; }
+QDialog QScrollBar:vertical {
     background: #1a1a1a; width: 10px; margin: 0;
 }
-QFileDialog QScrollBar::handle:vertical {
+QDialog QScrollBar::handle:vertical {
     background: #444444; border-radius: 5px; min-height: 24px;
 }
-QFileDialog QScrollBar:horizontal {
+QDialog QScrollBar:horizontal {
     background: #1a1a1a; height: 10px; margin: 0;
 }
-QFileDialog QScrollBar::handle:horizontal {
+QDialog QScrollBar::handle:horizontal {
     background: #444444; border-radius: 5px; min-width: 24px;
 }
-QFileDialog QScrollBar::add-line, QFileDialog QScrollBar::sub-line {
+QDialog QScrollBar::add-line, QDialog QScrollBar::sub-line {
     width: 0; height: 0;
 }
 """
 
 
-def apply_dark_palette(dialog: QFileDialog) -> None:
+def apply_dark_palette(dialog: QDialog) -> None:
     """Dark palette so style-drawn chrome (toolbar icons, disabled text) renders light."""
     pal = QPalette()
     pal.setColor(QPalette.ColorRole.Window, QColor("#1e1e1e"))
@@ -134,6 +136,11 @@ def apply_dark_palette(dialog: QFileDialog) -> None:
     dialog.setPalette(pal)
 
 
+def apply_dark_theme(dialog: QDialog) -> None:    # shared dark look
+    apply_dark_palette(dialog)
+    dialog.setStyleSheet(DARK_QSS)
+
+
 def open_dark_dialog(
     parent,
     caption: str,
@@ -147,8 +154,7 @@ def open_dark_dialog(
     dlg.setAcceptMode(
         QFileDialog.AcceptMode.AcceptSave if save_mode else QFileDialog.AcceptMode.AcceptOpen
     )
-    apply_dark_palette(dlg)
-    dlg.setStyleSheet(DARK_QSS)
+    apply_dark_theme(dlg)
     model = dlg.findChild(QFileSystemModel)
     if model is not None:
         try:
