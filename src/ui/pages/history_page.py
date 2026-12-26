@@ -39,9 +39,9 @@ class VersionDialog(QDialog):
         self.input_note.setPlaceholderText("Optional")
         self.input_note.setFixedHeight(80)
         self.input_note.setStyleSheet(      # white note box
-            "QPlainTextEdit { background-color: #ffffff; color: #111111;"
-            " border: 1px solid #c8c8c8; border-radius: 4px; }"
-            "QPlainTextEdit:focus { border: 1px solid #2a82da; }")
+            "QPlainTextEdit { background-color: #eceded; color: #1f2328;"
+            " border: 1px solid #c3c6ca; border-radius: 4px; }"
+            "QPlainTextEdit:focus { border: 1px solid #3f51b5; }")
         palette = self.input_note.palette()      # grey hint text
         palette.setColor(QPalette.ColorRole.PlaceholderText, QColor("#888888"))
         self.input_note.setPalette(palette)

@@ -25,7 +25,7 @@ from database.glyph_db import GlyphRepository
 from ui.components.canvas.glyph_canvas import GlyphCanvasWidget, CanvasStudioToolBar
 from ui.components.media.glyph_audio import GlyphAudioWidget
 from ui.components.dialogs.ipa_picker import IPAPickerDialog
-from ui.components.dialogs.dark_file_dialog import open_dark_dialog, apply_dark_theme
+from ui.components.dialogs.dark_file_dialog import open_dark_dialog
 from digital_keyboard import get_fonts_dir, register_language_font
 from ui.components.shared.button_styles import set_role, set_icon_button
 from ui.components.shared.styles import apply_page_style
@@ -137,7 +137,7 @@ class Glyphs_Page(QWidget):
         tb_layout.setSpacing(12)
 
         lbl_title = QLabel("Logograms & Script Workspace")
-        lbl_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #000000;")
+        lbl_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #1f2328;")
 
         self.input_search = QLineEdit()
         self.input_search.setPlaceholderText("Filter symbols by name, meaning, or IPA...")
@@ -184,13 +184,13 @@ class Glyphs_Page(QWidget):
         groups = self.glyph_repo.get_groups(self.language_id)
         if not groups:
             empty = QFrame()
-            empty.setStyleSheet("background-color: #ffffff; border: 1px dashed #cccccc; border-radius: 8px; padding: 40px;")
+            empty.setStyleSheet("background-color: #eceded; border: 1px dashed #cccccc; border-radius: 8px; padding: 40px;")
             elayout = QVBoxLayout(empty)
             elayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
             elbl1 = QLabel("No Script Groups Yet")
-            elbl1.setStyleSheet("font-size: 18px; font-weight: bold; color: #555555;")
+            elbl1.setStyleSheet("font-size: 18px; font-weight: bold; color: #4f545c;")
             elbl2 = QLabel("Organize your logograms, radicals, and custom glyphs into classified sets.")
-            elbl2.setStyleSheet("font-size: 13px; color: #888888; margin-top: 4px; margin-bottom: 12px;")
+            elbl2.setStyleSheet("font-size: 13px; color: #4f545c; margin-top: 4px; margin-bottom: 12px;")
             ebtn = QPushButton("+ Create First Group")
             set_role(ebtn, "primary")
             ebtn.setObjectName("BtnAddGroup")
@@ -289,7 +289,7 @@ class Glyphs_Page(QWidget):
         lbl_preview = QLabel()
         lbl_preview.setFixedSize(90, 90)
         lbl_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        lbl_preview.setStyleSheet("background-color: #fafafa; border: 1px solid #eeeeee; border-radius: 4px;")
+        lbl_preview.setStyleSheet("background-color: #e6e7e8; border: 1px solid #c3c6ca; border-radius: 4px;")
 
         svg_str = glyph.get("svg_data", "")
         if svg_str and svg_str.strip():
@@ -302,11 +302,11 @@ class Glyphs_Page(QWidget):
             lbl_preview.setStyleSheet("color: #aaaaaa; font-size: 11px;")
 
         lbl_name = ConlangLabel(glyph["name"] or "(unnamed)")
-        lbl_name.setStyleSheet("font-weight: bold; font-size: 13px; color: #111111;")
+        lbl_name.setStyleSheet("font-weight: bold; font-size: 13px; color: #1f2328;")
         lbl_name.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         lbl_meaning = ConlangLabel(glyph.get("meaning", "") or "—")
-        lbl_meaning.setStyleSheet("font-size: 11px; color: #666666;")
+        lbl_meaning.setStyleSheet("font-size: 11px; color: #4f545c;")
         lbl_meaning.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         badges_row = QHBoxLayout()
@@ -315,7 +315,7 @@ class Glyphs_Page(QWidget):
 
         if glyph.get("ipa_reading"):
             ipa_lbl = ConlangLabel(f"/{glyph['ipa_reading']}/")
-            ipa_lbl.setStyleSheet("font-family: monospace; font-size: 10px; background: #eef4ff; color: #005999; padding: 1px 5px; border-radius: 3px;")
+            ipa_lbl.setStyleSheet("font-family: monospace; font-size: 10px; background: #d5d7da; color: #354497; padding: 1px 5px; border-radius: 3px;")
             badges_row.addWidget(ipa_lbl)
 
 
@@ -349,9 +349,9 @@ class Glyphs_Page(QWidget):
         t_layout.setSpacing(6)
 
         lbl_plus = QLabel("+")
-        lbl_plus.setStyleSheet("font-size: 28px; color: #007acc; font-weight: bold;")
+        lbl_plus.setStyleSheet("font-size: 28px; color: #3f51b5; font-weight: bold;")
         lbl_txt = QLabel("New Glyph")
-        lbl_txt.setStyleSheet("font-size: 12px; color: #555555; font-weight: bold;")
+        lbl_txt.setStyleSheet("font-size: 12px; color: #4f545c; font-weight: bold;")
 
         t_layout.addWidget(lbl_plus, alignment=Qt.AlignmentFlag.AlignCenter)
         t_layout.addWidget(lbl_txt, alignment=Qt.AlignmentFlag.AlignCenter)
@@ -379,7 +379,7 @@ class Glyphs_Page(QWidget):
         btn_back.clicked.connect(self.back_to_gallery)
 
         self.lbl_breadcrumb = ConlangLabel("Groups > Radicals > Sun")
-        self.lbl_breadcrumb.setStyleSheet("font-size: 14px; font-weight: bold; color: #333333;")
+        self.lbl_breadcrumb.setStyleSheet("font-size: 14px; font-weight: bold; color: #1f2328;")
 
 
         btn_save = QPushButton("Save Glyph")
@@ -423,7 +423,7 @@ class Glyphs_Page(QWidget):
         m_layout.setSpacing(12)
 
         lbl_meta_head = QLabel("Linguistic Metadata")
-        lbl_meta_head.setStyleSheet("font-weight: bold; font-size: 14px; color: #111111; margin-bottom: 4px;")
+        lbl_meta_head.setStyleSheet("font-weight: bold; font-size: 14px; color: #1f2328; margin-bottom: 4px;")
         m_layout.addWidget(lbl_meta_head)
 
         lbl_name = QLabel("Symbol Name:")
@@ -507,7 +507,6 @@ class Glyphs_Page(QWidget):
         dialog = QDialog(self)
         dialog.setWindowTitle("Add Existing Glyph")
         dialog.setMinimumWidth(500)
-        apply_dark_theme(dialog)
         
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -530,7 +529,6 @@ class Glyphs_Page(QWidget):
         btn_add = QPushButton("Add Glyph")
         set_role(btn_add, "primary")
         btn_add.clicked.connect(lambda: dialog.accept())
-        btn_add.setDefault(True)
         
         btn_box.addStretch()
         btn_box.addWidget(btn_cancel)

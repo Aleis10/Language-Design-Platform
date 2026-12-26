@@ -1,6 +1,17 @@
 from PySide6.QtWidgets import QPushButton
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QColor, QIcon, QPainter
 from PySide6.QtCore import QSize
+
+
+def _white_icon(path):    # visible on navy
+    pixmap = QIcon(path).pixmap(QSize(48, 48))
+    if pixmap.isNull():
+        return QIcon()
+    painter = QPainter(pixmap)
+    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+    painter.fillRect(pixmap.rect(), QColor("#ffffff"))
+    painter.end()
+    return QIcon(pixmap)
 
 class nav_button(QPushButton):
     
@@ -9,7 +20,7 @@ class nav_button(QPushButton):
 
         self.full_text = text
 
-        self.setIcon(QIcon(icon_path))
+        self.setIcon(_white_icon(icon_path))
         self.setIconSize(QSize(24, 24))
 
         self.setFlat(True)
@@ -23,13 +34,13 @@ class nav_button(QPushButton):
                 font-size: 14px;
                 border: none;
                 border-radius: 6px;
-                color: #333333;
+                color: #c9cfdd;
             }
             QPushButton:hover {
-                background-color: #e0e0e0;
+                background-color: #2f3d5f;
             }
             QPushButton:checked {
-                background-color: #007acc;
+                background-color: #3f51b5;
                 color: white;
                 font-weight: bold;
             }

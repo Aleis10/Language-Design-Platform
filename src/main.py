@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ui.launch_dashboard.project_hub import run_project_hub
 from ui.frontend_main import MainWindow
+from ui.components.shared.theme import light_palette
 from database.db_Manager import Database_Manager
 from database.overview_db import LanguageOverviewRepository
 from database.glyph_db import GlyphRepository
@@ -28,7 +29,8 @@ def load_stylesheet(app: QApplication, filepath: str) -> None:
 
 def main():
     app = QApplication(sys.argv)
-    app.setStyle(PlainButtonStyle())
+    app.setStyle(PlainButtonStyle("Fusion"))
+    app.setPalette(light_palette())
     from digital_keyboard import install_conlang_autofont
     install_conlang_autofont(app)   # conlang font for glyph text in message boxes / prompts
 

@@ -60,11 +60,12 @@ class TypefaceDialog(QDialog):
         title.setObjectName("TfTitle")
         root.addWidget(title)
 
-     
+        # the test text: three lines
         self.test_text = QPlainTextEdit()
         self.test_text.setObjectName("TfTest")
         root.addWidget(self.test_text)
 
+        # a row of tools for the test text
         tools = QHBoxLayout()
         tools.setSpacing(8)
         self.btn_all = QPushButton("Insert all glyphs")
@@ -276,20 +277,20 @@ class TypefaceDialog(QDialog):
 
     def _qss(self) -> str:
         return """
-            QDialog { background-color: #f4f4f4; }
-            QLabel { color: #222222; font-size: 12px; }
-            QLabel#TfTitle { font-size: 18px; font-weight: bold; color: #111111; }
-            QLabel#TfSection { font-size: 13px; font-weight: bold; color: #111111; margin-top: 4px; }
-            QLabel#TfValue { color: #444444; }
+            QDialog { background-color: #dfe1e3; }
+            QLabel { color: #1f2328; font-size: 12px; }
+            QLabel#TfTitle { font-size: 18px; font-weight: bold; color: #1f2328; }
+            QLabel#TfSection { font-size: 13px; font-weight: bold; color: #1f2328; margin-top: 4px; }
+            QLabel#TfValue { color: #1f2328; }
             QLabel#TfStatus { color: #b36b00; }
-            QPlainTextEdit#TfTest { background-color: #ffffff; color: #111111; border: 1px solid #cccccc;
+            QPlainTextEdit#TfTest { background-color: #eceded; color: #1f2328; border: 1px solid #c3c6ca;
                                     border-radius: 6px; padding: 6px; }
-            QScrollArea#TfGlyphArea { background-color: #ffffff; border: 1px solid #cccccc; border-radius: 6px; }
-            QWidget#TfGlyphHolder { background-color: #ffffff; }
-            QPushButton { background-color: #ffffff; color: #222222; border: 1px solid #cccccc; border-radius: 4px;
+            QScrollArea#TfGlyphArea { background-color: #eceded; border: 1px solid #c3c6ca; border-radius: 6px; }
+            QWidget#TfGlyphHolder { background-color: #eceded; }
+            QPushButton { background-color: #eceded; color: #1f2328; border: 1px solid #c3c6ca; border-radius: 4px;
                           padding: 5px 12px; font-size: 12px; }
-            QPushButton:hover { background-color: #eef4fd; border-color: #007acc; }
-            QPushButton#TfGlyph { padding: 0px; color: #111111; }
-            QPushButton#TfSave { background-color: #007acc; color: #ffffff; border-color: #005999; font-weight: bold; }
-            QPushButton#TfSave:hover { background-color: #0a8ae0; }
+            QPushButton:hover { background-color: #d5d7da; border-color: #3f51b5; }
+            QPushButton#TfGlyph { padding: 0px; color: #1f2328; }
+            QPushButton#TfSave { background-color: #3f51b5; color: #ffffff; border-color: #354497; font-weight: bold; }
+            QPushButton#TfSave:hover { background-color: #3f51b5; }
         """

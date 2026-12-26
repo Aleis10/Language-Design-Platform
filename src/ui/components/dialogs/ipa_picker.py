@@ -57,14 +57,14 @@ class IPAPickerDialog(QDialog):
         btn_close = QPushButton("Done")
         btn_close.setStyleSheet("""
             QPushButton {
-                background-color: #007acc;
+                background-color: #3f51b5;
                 color: white;
                 font-weight: bold;
                 padding: 6px 18px;
                 border-radius: 4px;
                 border: none;
             }
-            QPushButton:hover { background-color: #005999; }
+            QPushButton:hover { background-color: #354497; }
         """)
         btn_close.clicked.connect(self.accept)
         bottom_box.addStretch()
@@ -86,14 +86,14 @@ class IPAPickerDialog(QDialog):
                 QPushButton {
                     font-size: 16px;
                     font-family: 'DejaVu Sans', 'Segoe UI', 'Noto Sans', sans-serif;
-                    background-color: #ffffff;
-                    border: 1px solid #dcdcdc;
+                    background-color: #eceded;
+                    border: 1px solid #c3c6ca;
                     border-radius: 4px;
-                    color: #111111;
+                    color: #1f2328;
                 }
                 QPushButton:hover {
-                    background-color: #e3f2fd;
-                    border-color: #2196f3;
+                    background-color: #d5d7da;
+                    border-color: #3f51b5;
                     font-weight: bold;
                 }
             """)

@@ -1,15 +1,15 @@
 /* Top Header */
 QWidget#StickyTopBar {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border-bottom: 1px solid #c3c6ca;
     min-height: 40px;
 }
 QComboBox#StatusCombo {
     padding: 6px 12px;
-    border: 1px solid #cccccc;
+    border: 1px solid #c3c6ca;
     border-radius: 6px;
-    background-color: #ffffff;
-    color: #000000;
+    background-color: #eceded;
+    color: #1f2328;
     font-weight: bold;
 }
 
@@ -21,14 +21,14 @@ QScrollArea#OverviewScrollArea {
 
 /* Base Card Style */
 QFrame.overview-card {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
 }
 
 QLabel{
     font-size: 15px;
-    color: #111111;
+    color: #1f2328;
 }
 
 QLabel.section-title {
@@ -38,23 +38,23 @@ QLabel.section-title {
 
 /* Form Inputs, Text Areas, Combo Boxes & Lists */
 QLineEdit, QTextEdit, QListWidget, QComboBox {
-    border: 1px solid #cccccc;
+    border: 1px solid #c3c6ca;
     border-radius: 4px;
     padding: 6px;
-    background-color: #ffffff;
-    color: #000000;
-    selection-background-color: #007acc;
+    background-color: #eceded;
+    color: #1f2328;
+    selection-background-color: #3f51b5;
     selection-color: #ffffff;
 }
 
 /* Focused State for Inputs */
 QLineEdit:focus, QTextEdit:focus, QComboBox:focus, QListWidget:focus {
-    border: 1px solid #007acc;
+    border: 1px solid #3f51b5;
 }
 
 /* + Add Section Button */
 QPushButton#BtnAddSection {
-    background-color: #007acc;
+    background-color: #3f51b5;
     color: #ffffff;
     font-weight: bold;
     padding: 8px 16px;
@@ -62,30 +62,30 @@ QPushButton#BtnAddSection {
     border: none;
 }
 QPushButton#BtnAddSection:hover {
-    background-color: #005999;
+    background-color: #354497;
 }
 
 /* Save Overview Button */
 QDialog {
-    background-color: #fbfbfb;
+    background-color: #d5d7da;
 }
 
 /* Dialog Form Labels (Section Title / Section Type) */
 QDialog QLabel {
-    color: #111111;
+    color: #1f2328;
     font-weight: bold;
 }
 
 /* Dialog Buttons */
 QDialog QPushButton {
-    color: #222222;
-    background-color: #f0f0f0;
-    border: 1px solid #cccccc;
+    color: #1f2328;
+    background-color: #dfe1e3;
+    border: 1px solid #c3c6ca;
     padding: 6px 14px;
     border-radius: 4px;
 }
 QDialog QPushButton:hover {
-    background-color: #e5e5e5;
+    background-color: #d5d7da;
 }
 
 /* Card Control Buttons (Edit, Collapse, Delete) */
@@ -93,29 +93,29 @@ QPushButton.card-control-btn {
     border: none;
     background: transparent;
     font-size: 11px;
-    color: #555555;
+    color: #4f545c;
 }
 QPushButton.card-control-btn:hover {
-    background-color: #f0f0f0;
+    background-color: #dfe1e3;
     border-radius: 4px;
 }
 
 /* Dropdown Popup List View */
 QComboBox QAbstractItemView {
-    background-color: #ffffff;
-    color: #000000;
-    border: 1px solid #cccccc;
-    selection-background-color: #007acc;
+    background-color: #eceded;
+    color: #1f2328;
+    border: 1px solid #c3c6ca;
+    selection-background-color: #3f51b5;
     selection-color: #ffffff;
 }
 
 /* List Widget Items */
 QListWidget::item {
-    color: #000000;
+    color: #1f2328;
     padding: 4px;
 }
 QListWidget::item:selected {
-    background-color: #007acc;
+    background-color: #3f51b5;
     color: #ffffff;
 }
 
@@ -130,4 +130,7 @@ QPushButton#BtnAddListItem {
 }
 QPushButton#BtnAddListItem:hover {
     background-color: #218838;
+}
+QLabel {
+    background: transparent;
 }

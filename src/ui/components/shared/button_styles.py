@@ -8,9 +8,9 @@ from ui.components.shared.tool_icons import asset_icon
 #   success (green)  save, confirm, apply
 #   danger  (red)    delete, remove, clear all   (white text)
 #   neutral (white)  cancel, back, reset and other quiet actions
-BLUE, BLUE_HOVER, BLUE_PRESSED = "#007acc", "#005f9e", "#004d80"
+BLUE, BLUE_HOVER, BLUE_PRESSED = "#3f51b5", "#354497", "#2b377a"
 GREEN, GREEN_HOVER, GREEN_PRESSED = "#28a745", "#218838", "#1c7430"
-RED, RED_HOVER, RED_PRESSED = "#d9534f", "#c9302c", "#ac2925"
+RED, RED_HOVER, RED_PRESSED = "#c94a4a", "#b43f3f", "#9c3434"
 DISABLED_BG, DISABLED_TEXT = "#cfd4da", "#8a9099"
 
 ROLES = ("primary", "success", "danger", "neutral")
@@ -28,12 +28,12 @@ def role_stylesheet(role: str, small: bool = False) -> str:
     if role == "neutral":
         return f"""
             QPushButton {{
-                background-color: #ffffff; color: #333333; border: 1px solid #c8ccd2;
+                background-color: #eceded; color: #1f2328; border: 1px solid #c3c6ca;
                 border-radius: 4px; padding: {padding}; {size}
             }}
-            QPushButton:hover {{ background-color: #eef5fc; border-color: {BLUE}; }}
-            QPushButton:pressed {{ background-color: #dcebfa; }}
-            QPushButton:disabled {{ background-color: #f3f4f6; color: {DISABLED_TEXT}; border-color: #e1e4e8; }}
+            QPushButton:hover {{ background-color: #d5d7da; border-color: {BLUE}; }}
+            QPushButton:pressed {{ background-color: #d5d7da; }}
+            QPushButton:disabled {{ background-color: #dfe1e3; color: {DISABLED_TEXT}; border-color: #c3c6ca; }}
         """
     base, hover, pressed = _FILLED[role]
     return f"""
@@ -66,10 +66,10 @@ def set_icon_button(button: QPushButton, icon_file: str, tooltip: str = "", dang
     button.setFixedSize(size, size)
     button.setToolTip(tooltip)
     button.setProperty("role", "icon-danger" if danger else "icon")
-    hover = RED if danger else "#e6f0fa"
+    hover = RED if danger else "#eceef9"
     button.setStyleSheet(f"""
         QPushButton {{ background: transparent; border: none; border-radius: 4px; padding: 0; }}
         QPushButton:hover {{ background-color: {hover}; }}
-        QPushButton:pressed {{ background-color: {RED_PRESSED if danger else '#cfe0f2'}; }}
+        QPushButton:pressed {{ background-color: {RED_PRESSED if danger else '#dde1f4'}; }}
     """)
     return button

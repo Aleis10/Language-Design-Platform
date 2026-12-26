@@ -2,21 +2,21 @@
 
 /* Main Page Background */
 QWidget {
-    background-color: #ffffff;
-    color: #000000;
+    background-color: #eceded;
+    color: #1f2328;
 }
 
 /* Group Container Cards */
 QFrame.group-card {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
 }
 
 /* Group Header Container */
 QFrame#GroupHeader {
-    background-color: #fafbfc;
-    border-bottom: 1px solid #eceeef;
+    background-color: #d5d7da;
+    border-bottom: 1px solid #c3c6ca;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     padding: 8px 12px;
@@ -26,18 +26,18 @@ QFrame#GroupHeader {
 QLabel.group-title {
     font-size: 15px;
     font-weight: bold;
-    color: #1a1a1a;
+    color: #1f2328;
 }
 
 QLabel.group-desc {
     font-size: 12px;
-    color: #666666;
+    color: #4f545c;
 }
 
 /* Badge Count */
 QLabel.badge-count {
-    background-color: #e9ecef;
-    color: #495057;
+    background-color: #d5d7da;
+    color: #4f545c;
     font-size: 11px;
     font-weight: bold;
     border-radius: 10px;
@@ -46,8 +46,8 @@ QLabel.badge-count {
 
 /* Glyph Tile in Gallery */
 QFrame.glyph-tile {
-    background-color: #ffffff;
-    border: 1px solid #dcdcdc;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
     min-width: 140px;
     max-width: 160px;
@@ -56,13 +56,13 @@ QFrame.glyph-tile {
 }
 
 QFrame.glyph-tile:hover {
-    border: 1px solid #007acc;
-    background-color: #fcfdfe;
+    border: 1px solid #3f51b5;
+    background-color: #d5d7da;
 }
 
 /* Add Glyph Tile */
 QFrame.glyph-tile-add {
-    background-color: #fdfdfd;
+    background-color: #d5d7da;
     border: 2px dashed #cccccc;
     border-radius: 8px;
     min-width: 140px;
@@ -72,31 +72,31 @@ QFrame.glyph-tile-add {
 }
 
 QFrame.glyph-tile-add:hover {
-    border-color: #007acc;
-    background-color: #f0f7ff;
+    border-color: #3f51b5;
+    background-color: #d5d7da;
 }
 
 /* Studio Canvas Styles */
 QWidget#StudioHeader {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border-bottom: 1px solid #c3c6ca;
     min-height: 48px;
 }
 
 QFrame#StudioMetadataPanel {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
 }
 
 QFrame#StudioDrawerPanel {
-    background-color: #fcfcfc;
-    border-right: 1px solid #e0e0e0;
+    background-color: #d5d7da;
+    border-right: 1px solid #c3c6ca;
 }
 
 /* Primary Action Buttons */
 QPushButton#BtnAddGroup {
-    background-color: #007acc;
+    background-color: #3f51b5;
     color: #ffffff;
     font-weight: bold;
     padding: 8px 16px;
@@ -105,7 +105,7 @@ QPushButton#BtnAddGroup {
 }
 
 QPushButton#BtnAddGroup:hover {
-    background-color: #005999;
+    background-color: #354497;
 }
 
 QPushButton#BtnSaveGlyph {
@@ -118,8 +118,8 @@ QPushButton#BtnSaveGlyph {
 }
 
 QFrame#LogogramSection {
-    background-color: #ffffff;
-    color: #000000;
+    background-color: #eceded;
+    color: #1f2328;
 }
 
 QPushButton#BtnSaveGlyph:hover {
@@ -127,16 +127,16 @@ QPushButton#BtnSaveGlyph:hover {
 }
 
 QPushButton#BtnBackGallery {
-    background-color: #ffffff;
-    color: #333333;
-    border: 1px solid #cccccc;
+    background-color: #eceded;
+    color: #1f2328;
+    border: 1px solid #c3c6ca;
     font-weight: bold;
     padding: 6px 14px;
     border-radius: 6px;
 }
 
 QPushButton#BtnBackGallery:hover {
-    background-color: #f0f0f0;
+    background-color: #dfe1e3;
 }
 
 /* Page background matches the other pages (window palette); header and cards stay white */
@@ -152,4 +152,8 @@ QWidget#GlyphsCardsContainer {
 }
 QScrollArea#GlyphsScrollArea {
     border: none;
+}
+
+QLabel {
+    background: transparent;
 }

@@ -301,7 +301,7 @@ class GlyphCanvasWidget(QGraphicsView):
         # External SVG renderer (for imported SVGs without metadata)
         self.external_svg_renderer: Optional[QSvgRenderer] = None
 
-        self.setStyleSheet("background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 6px;")
+        self.setStyleSheet("background-color: #eceded; border: 1px solid #c3c6ca; border-radius: 6px;")
         self.scene.selectionChanged.connect(self._on_scene_selection_changed)
         self.set_tool("pen")
 
@@ -959,7 +959,7 @@ class CanvasStudioToolBar(QWidget):
         self.slider_width.setToolTip("Thickness of the selected strokes, or of the next strokes when nothing is selected")
         self.lbl_width_val = QLabel("6px")
         self.lbl_width_val.setFixedWidth(34)
-        self.lbl_width_val.setStyleSheet("font-size: 11px; color: #333333;")
+        self.lbl_width_val.setStyleSheet("font-size: 11px; color: #1f2328;")
         self.slider_width.sliderPressed.connect(self._on_width_pressed)
         self.slider_width.sliderReleased.connect(self._on_width_released)
         self.slider_width.valueChanged.connect(self._on_width_changed)
@@ -973,7 +973,7 @@ class CanvasStudioToolBar(QWidget):
         self.slider_smooth.setToolTip("How strongly new pen strokes are turned into smooth curves (0 = off)")
         self.lbl_smooth_val = QLabel("")
         self.lbl_smooth_val.setFixedWidth(34)
-        self.lbl_smooth_val.setStyleSheet("font-size: 11px; color: #333333;")
+        self.lbl_smooth_val.setStyleSheet("font-size: 11px; color: #1f2328;")
         self.slider_smooth.valueChanged.connect(self._on_smooth_changed)
         self.btn_simplify = QPushButton("Simplify")
         self.btn_simplify.setToolTip("Fit smooth Bézier curves through the selected strokes (or the whole glyph)")
@@ -1028,13 +1028,13 @@ class CanvasStudioToolBar(QWidget):
         self.btn_fit.clicked.connect(self.canvas.fit_to_box)
         self.chk_guides = QCheckBox("Guides")
         self.chk_guides.setChecked(True)
-        self.chk_guides.setStyleSheet("font-size: 12px; color: #333333;")
+        self.chk_guides.setStyleSheet("font-size: 12px; color: #1f2328;")
         self.chk_guides.setToolTip("Show the center cross and the safe area")
         self.chk_guides.toggled.connect(self.canvas.set_guides_visible)
         flow.addWidget(self._group(self.btn_center, self.btn_fit, self.chk_guides))
 
         hint = QLabel("R rotate · S scale · G move · Delete removes")
-        hint.setStyleSheet("font-size: 11px; color: #777777;")
+        hint.setStyleSheet("font-size: 11px; color: #4f545c;")
         flow.addWidget(hint)
 
         # clicking a toolbar button must not take the keyboard away from the canvas (R / S / G / Delete)
@@ -1048,7 +1048,7 @@ class CanvasStudioToolBar(QWidget):
     # building blocks
     def _label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("font-size: 12px; color: #555555;")
+        lbl.setStyleSheet("font-size: 12px; color: #4f545c;")
         return lbl
 
     def _tool_button(self, text: str, icon_file: str, tip: str) -> QPushButton:
@@ -1156,32 +1156,32 @@ class CanvasStudioToolBar(QWidget):
     def _style_buttons(self):
         style = """
             QPushButton {
-                background-color: #ffffff;
-                border: 1px solid #cccccc;
+                background-color: #eceded;
+                border: 1px solid #c3c6ca;
                 border-radius: 4px;
                 padding: 4px 10px;
                 font-size: 12px;
-                color: #222222;
+                color: #1f2328;
             }
-            QPushButton:hover { background-color: #f0f0f0; }
+            QPushButton:hover { background-color: #d5d7da; }
             QPushButton:checked {
-                background-color: #d6ebff;
-                color: #111111;
+                background-color: #d5d7da;
+                color: #1f2328;
                 border-color: #007acc;
                 font-weight: bold;
             }
             QComboBox {
-                background-color: #ffffff;
-                color: #222222;
-                border: 1px solid #cccccc;
+                background-color: #eceded;
+                color: #1f2328;
+                border: 1px solid #c3c6ca;
                 border-radius: 4px;
                 padding: 3px 8px;
                 min-width: 64px;
                 font-size: 12px;
             }
             QComboBox QAbstractItemView {
-                background-color: #ffffff;
-                color: #222222;
+                background-color: #eceded;
+                color: #1f2328;
                 selection-background-color: #d6ebff;
                 selection-color: #111111;
             }

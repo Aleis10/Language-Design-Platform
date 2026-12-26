@@ -1,14 +1,14 @@
 /* Grammar page (one page) */
 
 QWidget#GsTopBar {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border-bottom: 1px solid #c3c6ca;
 }
 
 QLabel#GsTitle {
     font-size: 16px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
 }
 
 QScrollArea#GsScroll, QWidget#GsBody {
@@ -16,102 +16,102 @@ QScrollArea#GsScroll, QWidget#GsBody {
 }
 
 QFrame#GsCard {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
 }
 
 QFrame#GsCard QLabel {
     background: transparent;
-    color: #111111;
+    color: #1f2328;
 }
 
 QLabel#GsSection {
     font-size: 14px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
 }
 
 QLabel#GsSubSection {
     font-size: 13px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
     margin-top: 10px;
 }
 
 QLabel#GsHint {
-    color: #777777;
+    color: #4f545c;
     font-size: 11px;
 }
 
 QLabel#GsCaption {
-    color: #555555;
+    color: #4f545c;
     font-size: 12px;
     font-weight: bold;
 }
 
 QFrame#GsRow {
-    background-color: #f5f7fa;
-    border: 1px solid #e3e7ee;
+    background-color: #dfe1e3;
+    border: 1px solid #c3c6ca;
     border-radius: 6px;
 }
 
 QFrame#GsRow QLabel {
     background: transparent;
-    color: #333333;
+    color: #1f2328;
 }
 
 QLabel#GsColumn {
-    color: #777777;
+    color: #4f545c;
     font-size: 11px;
     font-weight: bold;
 }
 
 /* sentence order buttons */
 QFrame#GsCard QPushButton#GsChoice {
-    background-color: #f5f7fa;
-    border: 1px solid #c8ccd2;
+    background-color: #dfe1e3;
+    border: 1px solid #c3c6ca;
     border-radius: 5px;
     padding: 6px 14px;
     font-weight: bold;
-    color: #333333;
+    color: #1f2328;
 }
 
 QFrame#GsCard QPushButton#GsChoice:hover {
-    background-color: #eef5fc;
-    border-color: #007acc;
+    background-color: #d5d7da;
+    border-color: #3f51b5;
 }
 
 QFrame#GsCard QPushButton#GsChoice:checked {
-    background-color: #007acc;
-    border: 1px solid #007acc;
+    background-color: #3f51b5;
+    border: 1px solid #3f51b5;
     color: #ffffff;
 }
 
 QPushButton#GsRemove {
     background: transparent;
     border: none;
-    color: #888888;
+    color: #4f545c;
     font-size: 13px;
 }
 
 QPushButton#GsRemove:hover {
     color: #c0392b;
-    background-color: #fdecea;
+    background-color: #d5d7da;
     border-radius: 4px;
 }
 
 QFrame#GsCard QPushButton, QWidget#GsTopBar QPushButton {
-    background-color: #ffffff;
-    color: #111111;
-    border: 1px solid #c8ccd2;
+    background-color: #eceded;
+    color: #1f2328;
+    border: 1px solid #c3c6ca;
     border-radius: 5px;
     padding: 5px 12px;
 }
 
 QFrame#GsCard QPushButton:hover, QWidget#GsTopBar QPushButton:hover {
-    background-color: #eef5fc;
-    border-color: #007acc;
+    background-color: #d5d7da;
+    border-color: #3f51b5;
 }
 
 QFrame#GsRow QPushButton#GsRemove {
@@ -120,27 +120,31 @@ QFrame#GsRow QPushButton#GsRemove {
 }
 
 QFrame#GsCard QComboBox, QFrame#GsCard QLineEdit {
-    background-color: #ffffff;
-    color: #111111;
-    border: 1px solid #c8ccd2;
+    background-color: #eceded;
+    color: #1f2328;
+    border: 1px solid #c3c6ca;
     border-radius: 4px;
     padding: 3px 6px;
     min-height: 22px;
 }
 
 QFrame#GsCard QLineEdit:disabled {
-    background-color: #f0f1f3;
+    background-color: #d5d7da;
     color: #999999;
 }
 
 QFrame#GsCard QComboBox QAbstractItemView {
-    background-color: #ffffff;
-    color: #111111;
-    selection-background-color: #cfe5ff;
+    background-color: #eceded;
+    color: #1f2328;
+    selection-background-color: #dde1f4;
     selection-color: #111111;
 }
 
 QLabel#GsWarn {
     color: #b36b00;
     font-size: 11px;
+}
+
+QLabel {
+    background: transparent;
 }

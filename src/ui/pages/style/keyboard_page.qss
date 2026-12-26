@@ -4,49 +4,49 @@
 QLabel#KbdTitle {
     font-size: 16px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
 }
 
 QWidget#KbdTopBar {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border-bottom: 1px solid #c3c6ca;
     min-height: 40px;
 }
 
 QLabel#KbdCount {
-    color: #ffffff;
+    color: #4f545c;
     font-size: 12px;
 }
 
 QLabel#KbdSectionTitle {
     font-size: 13px;
     font-weight: bold;
-    color: #ffffff;
+    color: #4f545c;
 }
 
 QLabel#KbdColTitle {
-    color: #333333;
+    color: #1f2328;
     font-size: 11px;
     font-weight: bold;
 }
 
 QWidget#KbdComboList {
-    background-color: #ffffff;
+    background-color: #eceded;
     border-radius: 8px;
 }
 
 QScrollArea#KbdComboScroll {
-    border: 1px solid #d0d0d0;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
-    background: #ffffff;
+    background: #eceded;
 }
 
 QLabel#KbdHint {
-    color: #ffffff;
+    color: #4f545c;
     font-size: 11px;
 }
 QWidget#KbdComboList QLabel#KbdHint {
-    color: #777777;
+    color: #4f545c;
 }
 
 QPushButton#KbdDeletePreset {
@@ -55,7 +55,7 @@ QPushButton#KbdDeletePreset {
 
 /* Keyboard Board Area */
 QWidget#KbdBoard {
-    background-color: #f5f5f5;
+    background-color: #dfe1e3;
     border-radius: 8px;
 }
 
@@ -66,34 +66,34 @@ QScrollArea#KbdScroll {
 
 /* Key Caps (universal objectName selectors for QPushButton & QToolButton) */
 #KeyCapEmpty {
-    background: #ffffff;
-    border: 1px solid #c8c8c8;
+    background: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 6px;
     font-size: 13px;
-    color: #333333;
+    color: #1f2328;
     padding: 4px;
 }
 #KeyCapEmpty:hover {
-    background: #eef4fd;
+    background: #d5d7da;
 }
 
 #KeyCapAssigned {
-    background: #e3f0ff;
-    border: 1px solid #4a90d9;
+    background: #d5d7da;
+    border: 1px solid #3f51b5;
     border-radius: 6px;
     font-size: 13px;
     font-weight: bold;
-    color: #1a4d87;
+    color: #2b377a;
     padding: 4px;
 }
 #KeyCapAssigned:hover {
-    background: #d0e5fb;
+    background: #d5d7da;
 }
 
 #KeyCapStatic {
-    background: #ececec;
-    color: #8a8a8a;
-    border: 1px solid #d0d0d0;
+    background: #d5d7da;
+    color: #4f545c;
+    border: 1px solid #c3c6ca;
     border-radius: 6px;
     font-size: 11px;
     padding: 4px;
@@ -101,22 +101,25 @@ QScrollArea#KbdScroll {
 
 /* Dialogs (cascade from page to modal children) */
 QDialog {
-    background-color: #ffffff;
+    background-color: #eceded;
 }
 QDialog QLabel {
-    color: #222222;
+    color: #1f2328;
 }
 QDialog QLineEdit {
-    background-color: #ffffff;
-    border: 1px solid #cccccc;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 4px;
     padding: 6px 8px;
-    color: #111111;
+    color: #1f2328;
 }
 QDialog QComboBox {
-    background-color: #ffffff;
-    border: 1px solid #cccccc;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 4px;
     padding: 4px;
-    color: #111111;
+    color: #1f2328;
+}
+QLabel {
+    background: transparent;
 }

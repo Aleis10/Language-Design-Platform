@@ -8,7 +8,7 @@ def _keyboard_icon(size: int = 28) -> QIcon:
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    pen = QPen(QColor("#007acc"), max(2, size * 0.09))
+    pen = QPen(QColor("#3f51b5"), max(2, size * 0.09))
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     p.setPen(pen)
     w = int(size * 0.76)
@@ -17,7 +17,7 @@ def _keyboard_icon(size: int = 28) -> QIcon:
     y0 = int((size - h) / 2.0)
     p.drawRoundedRect(x0, y0, w, h, int(size * 0.08), int(size * 0.08))
     dot = max(1, int(size * 0.045))
-    p.setBrush(QBrush(QColor("#007acc")))
+    p.setBrush(QBrush(QColor("#3f51b5")))
     p.setPen(Qt.PenStyle.NoPen)
     for row in range(2):
         for col in range(4):
@@ -47,13 +47,13 @@ class FloatingKeyboardButton(QToolButton):
         self.setStyleSheet(
             f"""
             QToolButton {{
-                background-color: {"#007acc" if on else "#ffffff"};
-                border: {(2 if on else 1)}px solid {"#007acc" if on else "#b0b0b0"};
+                background-color: {"#3f51b5" if on else "#ffffff"};
+                border: {(2 if on else 1)}px solid {"#3f51b5" if on else "#b0b0b0"};
                 border-radius: {self.width() // 2}px;
             }}
             QToolButton:hover {{
-                background-color: {"#2196f3" if on else "#eef4fd"};
-                border: 1px solid {"#007acc" if on else "#007acc"};
+                background-color: {"#3f51b5" if on else "#eceef9"};
+                border: 1px solid {"#3f51b5" if on else "#3f51b5"};
             }}
             """
         )

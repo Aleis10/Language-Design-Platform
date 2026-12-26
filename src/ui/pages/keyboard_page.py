@@ -38,7 +38,7 @@ QWERTY_ROWS = [
     ["Tab", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"],
     ["Caps", "a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "Enter"],
     ["Shift", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "Shift"],
-    ["Alt", "      ", "Alt"],  
+    ["Alt", "      ", "Alt"],  # bottom row: one space bar between the Alt keys
 ]
 
 # the left and right Shift / Alt share one key code, so they are one key for mapping purposes
@@ -328,6 +328,7 @@ class KeyboardPage(QWidget):
 
         header_bar = QWidget()
         header_bar.setObjectName("KbdTopBar")
+        header_bar.setMinimumHeight(60)
         header = QHBoxLayout(header_bar)
         header.setContentsMargins(20, 12, 20, 12)
         header.setSpacing(10)

@@ -17,7 +17,7 @@ class Sidebar(QFrame):
         self.buttons = []
 
         self.setFixedWidth(230)
-        self.setStyleSheet("background-color: #f8f9fa; border-right: 1px solid #e0e0e0;")
+        self.setStyleSheet("background-color: #2e3136; border: none;")
 
         self.layout = QVBoxLayout(self)
         self.layout.setContentsMargins(8, 8, 8, 8)
@@ -31,9 +31,9 @@ class Sidebar(QFrame):
                 font-weight: bold;
                 border: none;
                 border-radius: 6px;
-                color: black;
+                color: white;
             }
-            QPushButton:hover { background-color: #e5e5e5; }
+            QPushButton:hover { background-color: #2f3d5f; }
         """)
         self.btn_toggle.clicked.connect(self.toggle_sidebar)
         self.layout.addWidget(self.btn_toggle)

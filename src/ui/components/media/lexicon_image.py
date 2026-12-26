@@ -94,7 +94,7 @@ class ImagePicker(QWidget):
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setFixedSize(132, 100)
         self.preview.setStyleSheet("QLabel#LexImagePreview { border: 1px dashed #b8bec6; border-radius: 6px; "
-                                   "background: #fafbfc; color: #8a9099; font-size: 11px; }")
+                                   "background: #d5d7da; color: #4f545c; font-size: 11px; }")
         row.addWidget(self.preview)
 
         buttons = QVBoxLayout()

@@ -1,14 +1,14 @@
 /* History page (saved versions) */
 
 QWidget#HiTopBar {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border-bottom: 1px solid #c3c6ca;
 }
 
 QLabel#HiTitle {
     font-size: 16px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
 }
 
 QWidget#HiBody {
@@ -16,35 +16,35 @@ QWidget#HiBody {
 }
 
 QLabel#HiDisabled {
-    color: #777777;
+    color: #4f545c;
     font-size: 14px;
     padding: 40px;
 }
 
 QTableWidget#HiTable {
-    background-color: #ffffff;
-    color: #111111;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    color: #1f2328;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
-    gridline-color: #eeeeee;
-    selection-background-color: #e8f2ff;
+    gridline-color: #c3c6ca;
+    selection-background-color: #eceef9;
     selection-color: #111111;
     outline: none;
 }
 
 QTableWidget#HiTable::item {
-    border-bottom: 1px solid #eeeeee;
+    border-bottom: 1px solid #c3c6ca;
     padding-left: 8px;
 }
 
 QTableWidget#HiTable::item:selected {
-    background-color: #e8f2ff;
-    color: #111111;
+    background-color: #d5d7da;
+    color: #1f2328;
 }
 
 QTableWidget#HiTable QHeaderView::section {
-    background-color: #f1f3f6;
-    color: #666666;
+    background-color: #dfe1e3;
+    color: #4f545c;
     font-size: 11px;
     font-weight: bold;
     border: none;
@@ -54,19 +54,19 @@ QTableWidget#HiTable QHeaderView::section {
 
 QLabel#HiNameCell {
     background: transparent;
-    color: #111111;
+    color: #1f2328;
     padding-left: 8px;
 }
 
 QFrame#HiSide {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: #eceded;
+    border: 1px solid #c3c6ca;
     border-radius: 8px;
 }
 
 QFrame#HiSide QLabel {
     background: transparent;
-    color: #111111;
+    color: #1f2328;
 }
 
 QLabel#HiName {
@@ -75,12 +75,12 @@ QLabel#HiName {
 }
 
 QLabel#HiSub {
-    color: #666666;
+    color: #4f545c;
     font-size: 12px;
 }
 
 QFrame#HiStat {
-    background-color: #f5f7fa;
+    background-color: #dfe1e3;
     border: none;
     border-radius: 6px;
 }
@@ -88,5 +88,9 @@ QFrame#HiStat {
 QLabel#HiStatNumber {
     font-size: 20px;
     font-weight: bold;
-    color: #111111;
+    color: #1f2328;
+}
+
+QLabel {
+    background: transparent;
 }

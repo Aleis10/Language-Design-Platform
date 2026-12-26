@@ -344,7 +344,7 @@ class TranscribePage(QWidget):
         btn_voice.clicked.connect(self._open_voice_style)
         copy_row.addWidget(btn_voice)
         self.check_spelling = QCheckBox("Glyph spelling")
-        self.check_spelling.setStyleSheet(check_style("#ffffff"))
+        self.check_spelling.setStyleSheet(check_style("#1f2328"))
         self.check_spelling.setChecked(bool(self._voice_setting("glyph_spelling", True)))
         self.check_spelling.toggled.connect(lambda on: self._save_voice_setting("glyph_spelling", on))
         copy_row.addWidget(self.check_spelling)
@@ -375,7 +375,7 @@ class TranscribePage(QWidget):
         self.table.customContextMenuRequested.connect(self._row_menu)
         lay.addWidget(self.table, stretch=1)
 
-        hint = QLabel("Double-click an ambiguous word to choose another entry, or an unknown word to add it to the lexicon.")
+        hint = QLabel("Double-click an word to choose another entry, or an unknown word to add it to the lexicon.")
         hint.setObjectName("TrHint")
         lay.addWidget(hint)
         root.addWidget(body, stretch=1)

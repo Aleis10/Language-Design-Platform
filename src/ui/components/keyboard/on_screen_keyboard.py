@@ -416,7 +416,7 @@ class OnScreenKeyboard(QWidget):
     def highlight_key(self, key_code: str):
         btn = self._key_buttons.get(key_code)
         if btn:
-            btn.setStyleSheet("background: #007acc; color: white;")
+            btn.setStyleSheet("background: #3f51b5; color: white;")
             QTimer.singleShot(150, lambda: self._style_key(btn, key_code))
 
     # ---- typing ----------------------------------------------------------
@@ -466,33 +466,33 @@ class OnScreenKeyboard(QWidget):
     def _qss(self) -> str:
         return """
         QWidget#OSKRoot {
-            background-color: #f7f7f7;
-            border: 1px solid #c8c8c8;
+            background-color: #dfe1e3;
+            border: 1px solid #c3c6ca;
             border-radius: 10px;
         }
-        QLabel#OSKTitle { font-size: 13px; font-weight: bold; color: #111111; }
+        QLabel#OSKTitle { font-size: 13px; font-weight: bold; color: #1f2328; }
         QToolButton#OSKMin, QToolButton#OSKClose {
-            border: none; background: transparent; color: #555555;
+            border: none; background: transparent; color: #4f545c;
             font-size: 15px; font-weight: bold; padding: 2px 8px;
         }
-        QToolButton#OSKMin:hover { background: #e4e4e4; border-radius: 4px; }
+        QToolButton#OSKMin:hover { background: #d5d7da; border-radius: 4px; }
         QToolButton#OSKClose:hover { background: #e5534b; color: white; border-radius: 4px; }
-        QLabel#OSKHint { font-size: 10px; color: #888888; }
+        QLabel#OSKHint { font-size: 10px; color: #4f545c; }
         QPushButton {
-            background: #ffffff;
-            border: 1px solid #c8c8c8;
+            background: #eceded;
+            border: 1px solid #c3c6ca;
             border-radius: 5px;
-            color: #333333;
+            color: #1f2328;
             padding: 2px;
         }
-        QPushButton:hover { background: #eef4fd; border-color: #007acc; }
+        QPushButton:hover { background: #d5d7da; border-color: #3f51b5; }
         QComboBox#OSKPresets {
-            background: #ffffff; color: #111111; min-height: 28px;
-            border: 1px solid #c8c8c8; border-radius: 5px; padding: 2px 8px;
+            background: #eceded; color: #1f2328; min-height: 28px;
+            border: 1px solid #c3c6ca; border-radius: 5px; padding: 2px 8px;
         }
         QComboBox#OSKPresets QAbstractItemView {
-            background: #ffffff; color: #111111; outline: none;
-            selection-background-color: #007acc; selection-color: #ffffff;
+            background: #eceded; color: #1f2328; outline: none;
+            selection-background-color: #3f51b5; selection-color: #ffffff;
         }
         QComboBox#OSKPresets QAbstractItemView::item { min-height: 32px; padding: 2px 8px; }
         """

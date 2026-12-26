@@ -70,14 +70,14 @@ class GlyphAudioWidget(QWidget):
         self.btn_record.setObjectName("BtnRecordAudio")
         self.btn_record.setStyleSheet("""
             QPushButton#BtnRecordAudio {
-                background-color: #d9534f;
+                background-color: #c94a4a;
                 color: white;
                 font-weight: bold;
                 border-radius: 4px;
                 padding: 6px 12px;
                 border: none;
             }
-            QPushButton#BtnRecordAudio:hover { background-color: #c9302c; }
+            QPushButton#BtnRecordAudio:hover { background-color: #b43f3f; }
         """)
         self.btn_record.clicked.connect(self.toggle_record)
 
@@ -86,15 +86,15 @@ class GlyphAudioWidget(QWidget):
         self.btn_play.setObjectName("BtnPlayAudio")
         self.btn_play.setStyleSheet("""
             QPushButton#BtnPlayAudio {
-                background-color: #0275d8;
+                background-color: #3f51b5;
                 color: white;
                 font-weight: bold;
                 border-radius: 4px;
                 padding: 6px 12px;
                 border: none;
             }
-            QPushButton#BtnPlayAudio:hover { background-color: #025aa5; }
-            QPushButton#BtnPlayAudio:disabled { background-color: #cccccc; color: #666666; }
+            QPushButton#BtnPlayAudio:hover { background-color: #354497; }
+            QPushButton#BtnPlayAudio:disabled { background-color: #cccccc; color: #4f545c; }
         """)
         self.btn_play.clicked.connect(self.play_audio)
 
@@ -103,13 +103,13 @@ class GlyphAudioWidget(QWidget):
         self.btn_delete.setObjectName("BtnDeleteAudio")
         self.btn_delete.setStyleSheet("""
             QPushButton#BtnDeleteAudio {
-                background-color: #f7f7f7;
-                color: #555555;
-                border: 1px solid #cccccc;
+                background-color: #dfe1e3;
+                color: #4f545c;
+                border: 1px solid #c3c6ca;
                 border-radius: 4px;
                 padding: 6px 10px;
             }
-            QPushButton#BtnDeleteAudio:hover { background-color: #e9e9e9; }
+            QPushButton#BtnDeleteAudio:hover { background-color: #d5d7da; }
             QPushButton#BtnDeleteAudio:disabled { opacity: 0.5; }
         """)
         self.btn_delete.clicked.connect(self.delete_audio)
@@ -120,7 +120,7 @@ class GlyphAudioWidget(QWidget):
         btn_row.addStretch()
 
         self.lbl_status = QLabel("No recording")
-        self.lbl_status.setStyleSheet("font-size: 11px; color: #777777;")
+        self.lbl_status.setStyleSheet("font-size: 11px; color: #4f545c;")
 
         layout.addLayout(btn_row)
         layout.addWidget(self.lbl_status)
@@ -146,7 +146,7 @@ class GlyphAudioWidget(QWidget):
 
         if self.is_recording:
             self.lbl_status.setText("Recording in progress... Click to stop")
-            self.lbl_status.setStyleSheet("font-size: 11px; color: #d9534f; font-weight: bold;")
+            self.lbl_status.setStyleSheet("font-size: 11px; color: #c94a4a; font-weight: bold;")
             self.btn_record.setText("Stop Recording")
             self.btn_record.setStyleSheet("background-color: #333333; color: white; padding: 6px 12px; border-radius: 4px;")
         elif has_file:
@@ -154,12 +154,12 @@ class GlyphAudioWidget(QWidget):
             self.lbl_status.setText(f"✓ Recorded: {fname}")
             self.lbl_status.setStyleSheet("font-size: 11px; color: #28a745;")
             self.btn_record.setText("Retake Audio")
-            self.btn_record.setStyleSheet("background-color: #d9534f; color: white; padding: 6px 12px; border-radius: 4px;")
+            self.btn_record.setStyleSheet("background-color: #c94a4a; color: white; padding: 6px 12px; border-radius: 4px;")
         else:
             self.lbl_status.setText("No pronunciation audio recorded")
-            self.lbl_status.setStyleSheet("font-size: 11px; color: #888888;")
+            self.lbl_status.setStyleSheet("font-size: 11px; color: #4f545c;")
             self.btn_record.setText("Rec Audio")
-            self.btn_record.setStyleSheet("background-color: #d9534f; color: white; padding: 6px 12px; border-radius: 4px;")
+            self.btn_record.setStyleSheet("background-color: #c94a4a; color: white; padding: 6px 12px; border-radius: 4px;")
 
     def toggle_record(self):
         if not self.recorder:
