@@ -16,6 +16,7 @@ from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QApplication,
     QComboBox,
     QDialog,
@@ -41,7 +42,11 @@ from database.transcribe_db import DEFAULTS
 from digital_keyboard import install_conlang_delegate, load_font_mapping, track_conlang_widget
 from translation import TranslationEngine
 from translation.speech import WhisperBackend
-from ui.components.media.sentence_audio import SentencePlayer, build_playlist
+from ui.components.dialogs.voice_style_dialog import VoiceStyleDialog
+from ui.components.media.sentence_audio import (
+    DEFAULT_VOICE, SentencePlayer, build_playlist, render_sentence,
+)
+from ui.components.shared.check_style import check_style
 from ui.components.shared.tool_icons import asset_icon
 
 from .lexicon_page import add_entry_via_dialog
@@ -296,6 +301,7 @@ class TranscribePage(QWidget):
         self.input_text = QPlainTextEdit()
         self.input_text.setPlaceholderText("Type English here, or press the record button and speak.   Ctrl+Enter translates.")
         self.input_text.setFixedHeight(84)
+        track_conlang_widget(self.input_text, 12)    # glyph font
         lay.addWidget(self.input_text)
         QShortcut(QKeySequence("Ctrl+Return"), self.input_text, activated=self._on_translate_clicked)
         QShortcut(QKeySequence("Ctrl+Enter"), self.input_text, activated=self._on_translate_clicked)
@@ -333,6 +339,15 @@ class TranscribePage(QWidget):
         set_role(self.btn_play, "primary")
         self.btn_play.clicked.connect(self._toggle_play)
         copy_row.addWidget(self.btn_play)
+        btn_voice = QPushButton("Voice Style")
+        set_role(btn_voice, "neutral")
+        btn_voice.clicked.connect(self._open_voice_style)
+        copy_row.addWidget(btn_voice)
+        self.check_spelling = QCheckBox("Glyph spelling")
+        self.check_spelling.setStyleSheet(check_style("#ffffff"))
+        self.check_spelling.setChecked(bool(self._voice_setting("glyph_spelling", True)))
+        self.check_spelling.toggled.connect(lambda on: self._save_voice_setting("glyph_spelling", on))
+        copy_row.addWidget(self.check_spelling)
         btn_copy = QPushButton("Copy conlang text")
         set_role(btn_copy, "neutral")
         btn_copy.clicked.connect(lambda: QApplication.clipboard().setText(self.output_text.toPlainText()))
@@ -432,19 +447,50 @@ class TranscribePage(QWidget):
         self.lbl_gloss.setText("")
         self.table.setRowCount(0)
 
+    def _voice_setting(self, key, default):
+        if self.settings_repo is None:
+            return default
+        return self.settings_repo.get_all(self.language_id).get(key, default)
+
+    def _save_voice_setting(self, key, value) -> None:
+        self._player.stop()
+        if self.settings_repo is not None:
+            self.settings_repo.set_many(self.language_id, {key: value})
+
     def _toggle_play(self) -> None:
         if self._player.playing:
             self._player.stop()
             return
+        self._play_sentence(self._voice_setting("voice", DEFAULT_VOICE))
+
+    def _play_sentence(self, voice) -> None:
+        self._player.stop()
         if self.last_translation is None and self.translate_text(self.input_text.toPlainText()) is None:
             return
         glyphs = GlyphRepository(self.lexicon_repo.db_manager).get_all_glyphs(self.language_id)
         clips, missing = build_playlist(self.last_translation.words, self.lexicon_repo, glyphs,
-                                        load_font_mapping(self.data_dir), self.data_dir)
+                                        load_font_mapping(self.data_dir), self.data_dir,
+                                        self.check_spelling.isChecked())
         self.lbl_status.setText("No sound for: " + ", ".join(dict.fromkeys(missing)) if missing else "")
-        if clips:
+        try:
+            path, starts = render_sentence(clips, voice)
+        except ImportError:
+            self.lbl_status.setText("Install pedalboard to play audio.")
+            return
+        except Exception as exc:    # bad audio file
+            self.lbl_status.setText(f"Could not play audio: {exc}")
+            return
+        if path:
             self.btn_play.setText("Stop")
-            self._player.play(clips)
+            self._player.play(path, starts)
+
+    def _open_voice_style(self) -> None:
+        dialog = VoiceStyleDialog(self._voice_setting("voice", DEFAULT_VOICE),
+                                  self.check_spelling.isChecked(), self._play_sentence, self)
+        accepted = dialog.exec()
+        self._player.stop()
+        if accepted:
+            self._save_voice_setting("voice", dialog.values())
 
     def _highlight_word(self, index: int) -> None:    # mark spoken word
         text = self.output_text.toPlainText()
